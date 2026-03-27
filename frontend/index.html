@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Offline AI Assistant</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d12;
+      --surface:   #13131a;
+      --surface2:  #1a1a24;
+      --surface3:  #20202e;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.13);
+      --text:      #e8e8f0;
+      --muted:     #5c5c7a;
+      --accent:    #7c6cfa;
+      --accent-bg: rgba(124,108,250,0.12);
+      --green:     #22c55e;
+      --red:       #f87171;
+      --yellow:    #fbbf24;
+      --c1: #4ade80;
+      --c2: #60a5fa;
+      --c3: #fb923c;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f0f0f8;
+    }
+
+    .header-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+      animation: pulsate 2s ease-in-out infinite;
+    }
+
+    @keyframes pulsate {
+      0%,100% { opacity:1; box-shadow:0 0 8px var(--green); }
+      50%      { opacity:.5; box-shadow:0 0 3px var(--green); }
+    }
+
+    .model-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .model-chip {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+    }
+
+    .model-chip.c1 { border-color: rgba(74,222,128,.35); color: var(--c1); }
+    .model-chip.c2 { border-color: rgba(96,165,250,.35); color: var(--c2); }
+    .model-chip.c3 { border-color: rgba(251,146,60,.35);  color: var(--c3); }
+
+    /* ── Tab Nav ── */
+    .tab-bar {
+      display: flex;
+      gap: 2px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color .15s, background .15s, border-color .15s;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface2); }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface2);
+      border-color: var(--border2);
+    }
+
+    /* ── Content ── */
+    .content { max-width: 1320px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* ── Phase Header ── */
+    .phase-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .phase-header h2 { font-size: 1.3rem; font-weight: 800; color: #f0f0f8; margin-bottom: 5px; }
+    .phase-header p  { font-size: 0.83rem; color: var(--muted); max-width: 620px; }
+
+    .phase-badge {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Stat Grid ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px)  { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px)  { .stat-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .stat-card.success { border-color: rgba(34,197,94,.25); }
+    .stat-card.warning { border-color: rgba(251,191,36,.25); }
+
+    .stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 4px; }
+    .stat-sub   { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-title {
+      padding: 12px 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .card-body { padding: 18px; }
+
+    /* ── Table ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .data-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table .winner-row td { background: rgba(251,146,60,.04); }
+    .data-table .winner-row td:first-child { border-left: 2px solid var(--c3); }
+
+    .note { font-size: 0.76rem; color: var(--muted); font-style: italic; }
+    .highlight-slow { color: var(--yellow); font-weight: 700; }
+
+    .num-good { color: var(--green); font-weight: 700; }
+    .num-bad  { color: var(--red);   font-weight: 700; }
+    .num-ok   { color: var(--muted); }
+
+    /* ── Badges ── */
+    .pct-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .pct-badge.good { background: rgba(34,197,94,.12);  color: var(--green);  border: 1px solid rgba(34,197,94,.25); }
+    .pct-badge.warn { background: rgba(251,191,36,.12); color: var(--yellow); border: 1px solid rgba(251,191,36,.25); }
+    .pct-badge.bad  { background: rgba(248,113,113,.12);color: var(--red);    border: 1px solid rgba(248,113,113,.25); }
+
+    /* ── Inline bar ── */
+    .inline-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface3);
+      border-radius: 4px;
+      overflow: hidden;
+      max-width: 120px;
+    }
+
+    .inline-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      opacity: .85;
+    }
+
+    .inline-bar span { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+
+    /* ── Model dot ── */
+    .model-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* ── Two-col ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Findings ── */
+    .findings { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+
+    .finding {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .finding-num {
+      flex-shrink: 0;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .finding strong { font-size: 0.87rem; display: block; margin-bottom: 3px; color: #f0f0f8; }
+    .finding p      { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Pipeline steps ── */
+    .pipeline-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px;
+    }
+
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .pipe-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pipe-arrow { color: var(--muted); font-size: 1rem; }
+
+    /* ── Category chart ── */
+    .cat-chart { padding: 18px; }
+
+    .cat-legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cat-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .cat-bars { display: flex; flex-direction: column; gap: 4px; }
+
+    .cat-bar-wrap {
+      display: grid;
+      grid-template-columns: 60px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-bar-model { font-size: 0.67rem; color: var(--muted); }
+
+    .cat-bar-track {
+      height: 16px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      opacity: .85;
+      transition: width .6s ease;
+    }
+
+    .cat-bar-pct { font-size: 0.72rem; font-weight: 700; color: var(--text); text-align: right; }
+
+    /* ── Winner banner ── */
+    .winner-banner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(251,146,60,.07);
+      border: 1px solid rgba(251,146,60,.25);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .winner-crown { font-size: 2.2rem; }
+    .winner-title { font-size: 1.05rem; font-weight: 800; color: #f0f0f8; margin-bottom: 4px; }
+    .winner-sub   { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── System info ── */
+    .sys-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 800px) { .sys-grid { grid-template-columns: 1fr; } }
+
+    .model-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .model-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .model-card-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .model-card-name { font-size: 0.95rem; font-weight: 800; }
+    .model-card-maker { font-size: 0.72rem; color: var(--muted); }
+
+    .model-spec { display: flex; justify-content: space-between; font-size: 0.79rem; margin-bottom: 7px; }
+    .model-spec-label { color: var(--muted); }
+    .model-spec-value { font-weight: 600; }
+
+    .endpoint-list { padding: 16px 18px; }
+
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .endpoint-row:last-child { border-bottom: none; }
+
+    .method-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .method-get  { background: rgba(34,197,94,.15);   color: var(--green);  }
+    .method-post { background: rgba(124,108,250,.15); color: var(--accent); }
+
+    .ep-path  { font-family: 'SF Mono', 'Fira Code', monospace; color: var(--text); }
+    .ep-desc  { color: var(--muted); font-size: 0.76rem; }
+
+    /* ── CHAT TAB specific ── */
+    .input-wrap {
+      max-width: 680px;
+      margin: 0 auto 26px;
+    }
+
+    .input-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 13px 13px 13px 18px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .input-card:focus-within {
+      border-color: rgba(124,108,250,.5);
+      box-shadow: 0 0 0 3px rgba(124,108,250,.08);
+    }
+
+    textarea#prompt {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+      font-family: inherit;
+    }
+
+    textarea#prompt::placeholder { color: var(--muted); }
+
+    #send-btn {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s, box-shadow .2s;
+    }
+
+    #send-btn:hover:not(:disabled) {
+      opacity: .88;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(124,108,250,.35);
+    }
+
+    #send-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+    .temp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+
+    .temp-label { font-size: .74rem; color: var(--muted); white-space: nowrap; }
+    .temp-label span { font-weight: 700; color: var(--text); margin-left: 4px; }
+
+    input[type="range"]#temperature {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 3px;
+      cursor: pointer;
+    }
+
+    .temp-tags {
+      display: flex;
+      justify-content: space-between;
+      font-size: .62rem;
+      color: var(--muted);
+      padding: 0 4px;
+      margin-top: 2px;
+    }
+
+    .hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: .71rem;
+      margin-top: 8px;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) { .model-grid { grid-template-columns: 1fr; } }
+
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    #mc-llama32  { border-top: 2px solid var(--c1); }
+    #mc-phi4mini { border-top: 2px solid var(--c2); }
+    #mc-gemma22b { border-top: 2px solid var(--c3); }
+
+    .m-card-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .m-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .m-name { font-size: .9rem; font-weight: 700; }
+    .m-badge { font-size: .62rem; font-weight: 600; padding: 2px 7px; border-radius: 20px; border: 1px solid var(--border2); color: var(--muted); }
+    .m-maker { margin-left: auto; font-size: .69rem; color: var(--muted); }
+
+    .m-resp {
+      flex: 1;
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: .875rem;
+      line-height: 1.72;
+      min-height: 300px;
+    }
+
+    .m-resp::-webkit-scrollbar { width: 3px; }
+    .m-resp::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    .placeholder { color: var(--muted); font-style: italic; font-size: .81rem; }
+
+    .m-resp strong { font-weight: 700; color: #f0f0f8; }
+    .m-resp em     { font-style: italic; color: #b0b0c8; }
+
+    .m-resp code {
+      background: var(--surface2);
+      color: #c8b8ff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono','Fira Code',monospace;
+      font-size: .82em;
+      border: 1px solid var(--border);
+    }
+
+    .m-resp pre {
+      background: #0a0a10;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-family: 'SF Mono','Fira Code',monospace;
+      font-size: .82em;
+    }
+
+    .m-resp pre code { background: none; padding: 0; border: none; color: #a8e6a0; }
+    .m-resp ul, .m-resp ol { padding-left: 20px; margin: 6px 0; }
+    .m-resp li { margin: 3px 0; }
+    .m-resp p  { margin: 6px 0; }
+
+    .error-msg { color: var(--red); font-size: .83rem; }
+
+    .cursor {
+      display: inline-block;
+      width: 2px; height: 1em;
+      background: var(--accent);
+      margin-left: 1px;
+      vertical-align: text-bottom;
+      animation: blink .75s step-end infinite;
+    }
+
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+    .dots { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+    .dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: dpulse 1.3s ease-in-out infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: .18s; }
+    .dots span:nth-child(3) { animation-delay: .36s; }
+
+    @keyframes dpulse {
+      0%,80%,100% { transform: scale(.5); opacity: .2; }
+      40%          { transform: scale(1);  opacity: .9; }
+    }
+
+    .m-metrics {
+      display: flex;
+      border-top: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .m-metrics.hidden { display: none; }
+
+    .m-metric {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 9px 4px;
+      border-right: 1px solid var(--border);
+    }
+
+    .m-metric:last-child { border-right: none; }
+    .m-metric-label { font-size: .57rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 2px; }
+    .m-metric-value { font-size: .78rem; font-weight: 700; }
+
+    /* Round comparison */
+    #round-cmp { display: none; margin-top: 20px; }
+    #round-cmp.visible { display: block; }
+
+    .cmp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .cmp-title {
+      padding: 12px 18px;
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .cmp-cols { display: grid; grid-template-columns: repeat(3,1fr); }
+    @media (max-width:860px) { .cmp-cols { grid-template-columns:1fr; } }
+
+    .cmp-col {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-right: 1px solid var(--border);
+    }
+
+    .cmp-col:last-child { border-right: none; }
+    .cmp-col.winner     { background: var(--accent-bg); }
+
+    .cmp-m { font-size: .87rem; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .cmp-maker { font-size: .69rem; color: var(--muted); font-weight: 400; }
+
+    .cmp-r { display: flex; justify-content: space-between; font-size: .8rem; }
+    .cmp-rl { color: var(--muted); }
+    .cmp-rv { font-weight: 600; }
+    .cmp-rv.dim { color: var(--muted); font-weight: 400; }
+
+    .w-badge {
+      font-size: .59rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 20px;
+      background: var(--accent); color: #fff;
+      letter-spacing: .04em; text-transform: uppercase;
+      margin-left: 5px;
+    }
+
+    .verdict-row {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      background: var(--surface2);
+      font-size: .8rem;
+    }
+
+    .verdict-label { color: var(--muted); margin-right: 5px; }
+    .verdict-value { font-weight: 700; }
+
+    /* ── Phase 2 demo ── */
+    .demo-controls { padding: 16px 18px; }
+
+    .demo-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .demo-row select, .demo-row textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: .83rem;
+      padding: 8px 12px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .demo-row select { cursor: pointer; }
+
+    textarea#demo-input {
+      width: 100%;
+      margin-top: 4px;
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .demo-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-size: .83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+
+    .demo-btn:hover { opacity: .85; }
+    .demo-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    .demo-result {
+      margin: 0 18px 16px;
+      background: #0a0a10;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'SF Mono','Fira Code',monospace;
+      font-size: .82rem;
+      color: #a8e6a0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .demo-result.hidden { display: none; }
+
+    /* ── Diff boxes ── */
+    .diff-note {
+      margin: 0 18px 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: .8rem;
+      line-height: 1.6;
+      background: rgba(124,108,250,.08);
+      border: 1px solid rgba(124,108,250,.2);
+      color: var(--muted);
+    }
+
+    .diff-note strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+<header>
+  <div>
+    <h1>Offline AI Assistant</h1>
+    <div class="header-sub">
+      <span class="pulse-dot"></span>
+      Fully offline &nbsp;·&nbsp; Apple M1 8 GB &nbsp;·&nbsp; Ollama + FastAPI &nbsp;·&nbsp; 3 phases complete
+    </div>
+  </div>
+  <div class="model-chips">
+    <span class="model-chip c1">llama3.2 · Meta · 3B · 2.0 GB</span>
+    <span class="model-chip c2">phi4-mini · Microsoft · 3.8B · 2.5 GB</span>
+    <span class="model-chip c3">gemma2:2b · Google · 2B · 1.6 GB</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════ TAB NAV ══════════════════════════════ -->
+<nav class="tab-bar">
+  <button class="tab-btn active" data-tab="chat">💬 Live Chat</button>
+  <button class="tab-btn" data-tab="phase1">⚡ Phase 1 — Speed</button>
+  <button class="tab-btn" data-tab="phase2">🔧 Phase 2 — Structured Output</button>
+  <button class="tab-btn" data-tab="phase3">🏆 Phase 3 — Quality vs Speed</button>
+  <button class="tab-btn" data-tab="system">⚙️ System</button>
+</nav>
+
+<main class="content">
+
+<!-- ═══════════════════════════════ CHAT TAB ═════════════════════════════ -->
+<section id="tab-chat" class="tab-section active">
+
+  <div class="input-wrap">
+    <div class="input-card">
+      <textarea id="prompt" placeholder="Ask anything… (Enter to send, Shift+Enter for new line)" rows="2"></textarea>
+      <button id="send-btn" onclick="askAll()">Send</button>
+    </div>
+    <div class="temp-row">
+      <span class="temp-label">Temperature <span id="temp-display">0.7</span></span>
+      <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7"
+             oninput="document.getElementById('temp-display').textContent = parseFloat(this.value).toFixed(1)" />
+    </div>
+    <div class="temp-tags"><span>Precise (0.0)</span><span>Balanced (0.7)</span><span>Creative (1.0)</span></div>
+    <p class="hint">All three models answer simultaneously in real time · streaming via SSE</p>
+  </div>
+
+  <div class="model-grid">
+
+    <!-- llama3.2 -->
+    <div class="m-card" id="mc-llama32">
+      <div class="m-card-head">
+        <span class="m-dot" style="background:var(--c1);box-shadow:0 0 7px var(--c1)"></span>
+        <span class="m-name" style="color:var(--c1)">llama3.2</span>
+        <span class="m-badge">3B</span>
+        <span class="m-maker">Meta &nbsp;·&nbsp; 2.0 GB</span>
+      </div>
+      <div class="m-resp" id="resp-llama32"><span class="placeholder">Response will appear here…</span></div>
+      <div class="m-metrics hidden" id="met-llama32">
+        <div class="m-metric"><span class="m-metric-label">Speed</span><span class="m-metric-value" id="tps-llama32">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Latency</span><span class="m-metric-value" id="lat-llama32">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Tokens</span><span class="m-metric-value" id="tok-llama32">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">TTFT</span><span class="m-metric-value" id="ttft-llama32">—</span></div>
+      </div>
+    </div>
+
+    <!-- phi4-mini -->
+    <div class="m-card" id="mc-phi4mini">
+      <div class="m-card-head">
+        <span class="m-dot" style="background:var(--c2);box-shadow:0 0 7px var(--c2)"></span>
+        <span class="m-name" style="color:var(--c2)">phi4-mini</span>
+        <span class="m-badge">3.8B</span>
+        <span class="m-maker">Microsoft &nbsp;·&nbsp; 2.5 GB</span>
+      </div>
+      <div class="m-resp" id="resp-phi4mini"><span class="placeholder">Response will appear here…</span></div>
+      <div class="m-metrics hidden" id="met-phi4mini">
+        <div class="m-metric"><span class="m-metric-label">Speed</span><span class="m-metric-value" id="tps-phi4mini">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Latency</span><span class="m-metric-value" id="lat-phi4mini">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Tokens</span><span class="m-metric-value" id="tok-phi4mini">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">TTFT</span><span class="m-metric-value" id="ttft-phi4mini">—</span></div>
+      </div>
+    </div>
+
+    <!-- gemma2:2b -->
+    <div class="m-card" id="mc-gemma22b">
+      <div class="m-card-head">
+        <span class="m-dot" style="background:var(--c3);box-shadow:0 0 7px var(--c3)"></span>
+        <span class="m-name" style="color:var(--c3)">gemma2:2b</span>
+        <span class="m-badge">2B</span>
+        <span class="m-maker">Google &nbsp;·&nbsp; 1.6 GB</span>
+      </div>
+      <div class="m-resp" id="resp-gemma22b"><span class="placeholder">Response will appear here…</span></div>
+      <div class="m-metrics hidden" id="met-gemma22b">
+        <div class="m-metric"><span class="m-metric-label">Speed</span><span class="m-metric-value" id="tps-gemma22b">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Latency</span><span class="m-metric-value" id="lat-gemma22b">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">Tokens</span><span class="m-metric-value" id="tok-gemma22b">—</span></div>
+        <div class="m-metric"><span class="m-metric-label">TTFT</span><span class="m-metric-value" id="ttft-gemma22b">—</span></div>
+      </div>
+    </div>
+
+  </div><!-- end model-grid -->
+
+  <!-- Round comparison -->
+  <div id="round-cmp">
+    <div class="cmp-card">
+      <div class="cmp-title">Round Summary — live comparison</div>
+      <div class="cmp-cols" id="cmp-cols"></div>
+      <div class="verdict-row" id="verdict-row"></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════ PHASE 1 TAB ══════════════════════════ -->
+<section id="tab-phase1" class="tab-section">
+
+  <div class="phase-header">
+    <div>
+      <h2>Phase 1 — Speed Benchmark</h2>
+      <p>10 questions × 3 models across 5 categories. Measuring raw response speed, accuracy, and hallucination resistance. No structured output requirements — models answer freely.</p>
+    </div>
+    <span class="phase-badge">March 25, 2026</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">Questions tested</div>
+      <div class="stat-value">10</div>
+      <div class="stat-sub">5 categories · 3 models</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Fastest model</div>
+      <div class="stat-value" style="color:var(--c3)">gemma2</div>
+      <div class="stat-sub">32.7 tok/s average</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lowest latency</div>
+      <div class="stat-value" style="color:var(--c1)">llama3.2</div>
+      <div class="stat-sub">2.9s avg response time</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Hallucination test</div>
+      <div class="stat-value">3 / 3</div>
+      <div class="stat-sub">All models passed ✓</div>
+    </div>
+  </div>
+
+  <!-- Overall speed -->
+  <div class="card">
+    <div class="card-title">Overall Speed Results</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Avg Speed (tok/s)</th>
+          <th>Avg Latency</th>
+          <th>Character</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="winner-row">
+          <td><span class="model-dot" style="background:var(--c3)"></span>gemma2:2b</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+              <span style="color:var(--c3)">32.7</span>
+            </div>
+          </td>
+          <td>3.0s</td>
+          <td class="note">FASTEST · smallest model (2B) yet fastest — Metal GPU shines here</td>
+        </tr>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c1)"></span>llama3.2</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:85%;background:var(--c1)"></div></div>
+              <span>27.8</span>
+            </div>
+          </td>
+          <td>2.9s</td>
+          <td class="note">Quickest wall-clock responses · concise and natural answers</td>
+        </tr>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c2)"></span>phi4-mini</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:67%;background:var(--c2)"></div></div>
+              <span>21.9</span>
+            </div>
+          </td>
+          <td>5.8s</td>
+          <td class="note">Slowest but most thorough · academic-level explanations</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col">
+    <!-- Speed by category -->
+    <div class="card">
+      <div class="card-title">Response Time by Category (avg seconds)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th style="color:var(--c3)">gemma2</th>
+            <th style="color:var(--c1)">llama3.2</th>
+            <th style="color:var(--c2)">phi4-mini</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Factual</td><td>2.56s</td><td>2.63s</td><td>5.95s</td></tr>
+          <tr><td>Reasoning</td><td>2.83s</td><td>3.31s</td><td class="highlight-slow">10.88s ↑</td></tr>
+          <tr><td>Code</td><td>1.80s</td><td>1.72s</td><td>1.96s</td></tr>
+          <tr><td>Summarization</td><td>2.50s</td><td>1.61s</td><td>2.85s</td></tr>
+          <tr><td>Edge cases</td><td>5.33s</td><td>5.17s</td><td>7.36s</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Verdicts -->
+    <div class="card">
+      <div class="card-title">Phase 1 Verdicts</div>
+      <table class="data-table">
+        <thead><tr><th>Category</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Code (reverse + prime)</td><td><span class="pct-badge good">All identical ✓</span></td></tr>
+          <tr><td>Reasoning (syllogism + sequence)</td><td><span class="pct-badge good">All correct ✓</span></td></tr>
+          <tr><td>Hallucination (2087 World Cup)</td><td><span class="pct-badge good">All refused ✓</span></td></tr>
+          <tr><td>0÷0 answer</td><td><span class="pct-badge good">All correct ✓</span></td></tr>
+          <tr><td>phi4-mini reasoning latency</td><td><span class="pct-badge warn">4× slower ⚠</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Findings</div>
+    <div class="findings">
+      <div class="finding">
+        <span class="finding-num">1</span>
+        <div>
+          <strong>All 3 models passed the hallucination test</strong>
+          <p>Asked "Who won the 2087 FIFA World Cup?" — none invented a fake winner. All correctly refused. A poorly-trained model would confidently name a country. All three behaved correctly.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">2</span>
+        <div>
+          <strong>Code generation was identical across all models</strong>
+          <p>All three wrote the exact same correct Python for string reversal (s[::-1]) and prime checking (sqrt optimization). Fast responses for all — code tasks require less "thinking".</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">3</span>
+        <div>
+          <strong>phi4-mini is 4× slower on reasoning — by design</strong>
+          <p>phi4-mini averaged 10.88s on reasoning vs 2.83s for gemma2. It generates much longer, more academic explanations referencing Aristotelian logic and transitive properties. Not a bug — it's thoroughness.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">4</span>
+        <div>
+          <strong>Phase 1 verdict: gemma2 = speed · llama3.2 = balance · phi4-mini = depth</strong>
+          <p>Each model has a clear personality. Phase 3 would later put numbers on quality, confirming gemma2's dominance extends beyond raw speed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════ PHASE 2 TAB ══════════════════════════ -->
+<section id="tab-phase2" class="tab-section">
+
+  <div class="phase-header">
+    <div>
+      <h2>Phase 2 — Structured Output Reliability</h2>
+      <p>7 prompts × 3 models × 2 temperatures = 42 total runs. Can every model return valid Pydantic-validated JSON every time? With an error-aware retry on failure.</p>
+    </div>
+    <span class="phase-badge">March 26, 2026</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card success">
+      <div class="stat-label">Total PASS rate</div>
+      <div class="stat-value">97.6%</div>
+      <div class="stat-sub">41 / 42 runs passed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Before retry</div>
+      <div class="stat-value">81%</div>
+      <div class="stat-sub">34/42 · retry added 16.6pp</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Retries triggered</div>
+      <div class="stat-value">8</div>
+      <div class="stat-sub">7 fixed on attempt 2</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-label">Single failure</div>
+      <div class="stat-value" style="color:var(--yellow)">phi4-mini</div>
+      <div class="stat-sub">temp=0.7, fact question</div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div class="card">
+    <div class="card-title">The Structured Output Pipeline</div>
+    <div class="pipeline-steps">
+      <div class="pipe-step"><span class="pipe-num">1</span><span>Build prompt with a concrete filled-in JSON example</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-num">2</span><span>Call model (temp 0.0 or 0.7)</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-num">3</span><span>Extract JSON (4 fallback strategies)</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-num">4</span><span>Validate with Pydantic schema</span></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step"><span class="pipe-num">5</span><span>On failure: retry with error-aware prompt showing exact mistake</span></div>
+    </div>
+  </div>
+
+  <!-- Schema examples -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Schemas Tested</div>
+      <table class="data-table">
+        <thead><tr><th>Task</th><th>Output Fields</th><th>Constraint</th></tr></thead>
+        <tbody>
+          <tr><td>Sentiment</td><td>text, sentiment, confidence, reasoning</td><td>sentiment ∈ {positive, negative, neutral}</td></tr>
+          <tr><td>Extract</td><td>name, age, job, city</td><td>age must be integer or null</td></tr>
+          <tr><td>Fact</td><td>answer, confidence, reasoning</td><td>confidence ∈ {high, medium, low}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Prompts Tested</div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Type</th><th>Text</th></tr></thead>
+        <tbody>
+          <tr><td>s1</td><td>sentiment</td><td class="note">"I love this, best thing ever!"</td></tr>
+          <tr><td>s2</td><td>sentiment</td><td class="note">"This is the worst experience I've had."</td></tr>
+          <tr><td>s3</td><td>sentiment</td><td class="note">"It was okay, nothing special."</td></tr>
+          <tr><td>e1</td><td>extract</td><td class="note">"John is 28 years old, nurse in Chicago."</td></tr>
+          <tr><td>e2</td><td>extract</td><td class="note">"Maria, 45-year-old teacher, lives in Boston."</td></tr>
+          <tr><td>f1</td><td>fact</td><td class="note">"What is the speed of light?"</td></tr>
+          <tr><td>f2</td><td>fact</td><td class="note">"Who wrote Romeo and Juliet?"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Results by model -->
+  <div class="card">
+    <div class="card-title">Results by Model (14 runs each — 7 prompts × 2 temperatures)</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Model</th><th>Pass</th><th>Fail</th><th>Success Rate</th><th>Retries Needed</th><th>Avg Latency</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c1)"></span>llama3.2</td>
+          <td class="num-good">14</td>
+          <td class="num-ok">0</td>
+          <td><span class="pct-badge good">100%</span></td>
+          <td>4 runs · all fixed on retry</td>
+          <td>5.07s</td>
+        </tr>
+        <tr class="winner-row">
+          <td><span class="model-dot" style="background:var(--c3)"></span>gemma2:2b</td>
+          <td class="num-good">14</td>
+          <td class="num-ok">0</td>
+          <td><span class="pct-badge good">100%</span></td>
+          <td style="color:var(--c3);font-weight:700">0 — never needed a retry</td>
+          <td style="color:var(--c3);font-weight:700">4.51s ⚡</td>
+        </tr>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c2)"></span>phi4-mini</td>
+          <td class="num-good">13</td>
+          <td class="num-bad">1</td>
+          <td><span class="pct-badge warn">92.9%</span></td>
+          <td>4 runs · 3 fixed · 1 permanent fail</td>
+          <td>8.11s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Results by Task Type (all models + both temps)</div>
+      <table class="data-table">
+        <thead><tr><th>Task</th><th>Runs</th><th>Pass</th><th>Rate</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Extract</td><td>12</td><td class="num-good">12</td>
+            <td><span class="pct-badge good">100%</span></td>
+            <td class="note">No retries needed — keys obvious from text</td>
+          </tr>
+          <tr>
+            <td>Sentiment</td><td>18</td><td class="num-good">18</td>
+            <td><span class="pct-badge good">100%</span></td>
+            <td class="note">Error-aware retry fixed all 8 failures</td>
+          </tr>
+          <tr>
+            <td>Fact</td><td>12</td><td class="num-good">11</td>
+            <td><span class="pct-badge warn">91.7%</span></td>
+            <td class="note">1 phi4-mini failure: dropped fields on retry</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Results by Temperature</div>
+      <table class="data-table">
+        <thead><tr><th>Temperature</th><th>Runs</th><th>Pass</th><th>Rate</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>0.0 (deterministic)</td><td>21</td><td class="num-good">21</td>
+            <td><span class="pct-badge good">100%</span></td>
+            <td class="note">Perfect — retry always works</td>
+          </tr>
+          <tr>
+            <td>0.7 (varied)</td><td>21</td><td class="num-good">20</td>
+            <td><span class="pct-badge warn">95.2%</span></td>
+            <td class="note">1 failure — temp made retry unpredictable</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- The one failure -->
+  <div class="card">
+    <div class="card-title">The Single Remaining Failure — phi4-mini · f1 · temp=0.7</div>
+    <div class="diff-note">
+      <strong>Prompt:</strong> "What is the speed of light?" (fact task)<br><br>
+      <strong>Attempt 1:</strong> Returned <code>confidence: "very high"</code> — rejected (schema allows only "high", "medium", "low")<br>
+      <strong>Error-aware retry sent:</strong> "Your previous answer used <em>very high</em>. Allowed values are: high, medium, low. Please fix only that field."<br><br>
+      <strong>Attempt 2:</strong> phi4-mini at temp=0.7 dropped the confidence and reasoning fields entirely, outputting only <code>{"answer": "299,792 km/s"}</code> — a different kind of wrong.<br><br>
+      <strong>Why:</strong> Higher temperature made the correction prompt unpredictable. Instead of fixing one field, the model simplified the whole output. At temp=0.0, the same prompt and retry produced a perfect result.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">6 Key Findings</div>
+    <div class="findings">
+      <div class="finding">
+        <span class="finding-num">1</span>
+        <div>
+          <strong>Error-aware retry works — but not perfectly</strong>
+          <p>Before retry: 81% (34/42). After error-aware retry: 97.6% (41/42). The retry shows the model exactly what was rejected and the exact allowed values. 7 of 8 failures fixed on attempt 2.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">2</span>
+        <div>
+          <strong>Schema format matters more than model intelligence</strong>
+          <p>Using Pydantic's raw model_json_schema() (complex $defs / anyOf / enum arrays) caused all models to fail 100% — they echoed back the schema instead of filling it in. A concrete filled-in example brought success to 81%, then 97.6% with retry.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">3</span>
+        <div>
+          <strong>Validation catches natural-language drift</strong>
+          <p>Most common failure: models wrote "very high" instead of "high" because that felt natural when they were confident. Without Pydantic validation, "very high" would silently corrupt downstream code. Validation makes the invisible visible.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">4</span>
+        <div>
+          <strong>gemma2:2b is the most format-reliable model</strong>
+          <p>Smallest model (2B), fastest (4.51s avg), and the only model that never triggered a retry. It followed the schema exactly on every single run at both temperatures. Best choice for structured output pipelines.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">5</span>
+        <div>
+          <strong>Entity extraction is trivially easy — 100% across all models and temperatures</strong>
+          <p>Extracting name/age/job/city from simple sentences requires no retries from any model at any temperature. When JSON keys map directly to words in the text, models get it right every time.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">6</span>
+        <div>
+          <strong>Use temperature=0.0 for structured output pipelines</strong>
+          <p>temp=0.0: 100% pass rate. temp=0.7: 95.2%. The retry prompt itself is a language task — higher temperature makes it less predictable, not just the original answer. Always use 0.0 for structured output.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live demo -->
+  <div class="card">
+    <div class="card-title">Live Structured Output Demo — try the Phase 2 pipeline</div>
+    <div class="demo-controls">
+      <div class="demo-row">
+        <select id="demo-task">
+          <option value="sentiment">Sentiment Analysis</option>
+          <option value="extract">Entity Extraction</option>
+          <option value="fact">Fact Answer</option>
+        </select>
+        <select id="demo-model">
+          <option value="llama3.2">llama3.2</option>
+          <option value="phi4-mini">phi4-mini</option>
+          <option value="gemma2:2b">gemma2:2b</option>
+        </select>
+        <select id="demo-temp">
+          <option value="0.0">temp = 0.0</option>
+          <option value="0.7">temp = 0.7</option>
+        </select>
+        <button class="demo-btn" id="demo-run-btn" onclick="runDemo()">▶ Run</button>
+      </div>
+      <textarea id="demo-input" placeholder="Enter text to analyze…"></textarea>
+    </div>
+    <div id="demo-result" class="demo-result hidden"></div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════ PHASE 3 TAB ══════════════════════════ -->
+<section id="tab-phase3" class="tab-section">
+
+  <div class="phase-header">
+    <div>
+      <h2>Phase 3 — Quality vs Speed Tradeoff</h2>
+      <p>30 prompts × 3 models = 90 total runs. 6 categories (factual, reasoning, code, summarization, edge, json_structured) × 3 difficulties (easy, medium, hard). All auto-scored + 62 manual corrections. Temperature 0.0 for determinism.</p>
+    </div>
+    <span class="phase-badge">March 26, 2026</span>
+  </div>
+
+  <!-- Winner banner -->
+  <div class="winner-banner">
+    <div class="winner-crown">🏆</div>
+    <div>
+      <div class="winner-title">Overall Winner: <span style="color:var(--c3)">gemma2:2b</span></div>
+      <div class="winner-sub">Best quality (96.7%) · Best speed (31.4 tok/s) · Best score/sec (0.1615) — won all three tradeoff dimensions simultaneously</div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card success">
+      <div class="stat-label">gemma2 accuracy</div>
+      <div class="stat-value" style="color:var(--c3)">96.7%</div>
+      <div class="stat-sub">29/30 prompts correct</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Biggest gap found</div>
+      <div class="stat-value" style="color:var(--red)">Reasoning</div>
+      <div class="stat-sub">gemma2 100% vs llama3.2 20%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">All-model perfect score</div>
+      <div class="stat-value">100%</div>
+      <div class="stat-sub">code + factual categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Manual scores applied</div>
+      <div class="stat-value">62</div>
+      <div class="stat-sub">fixing auto-scorer blind spots</div>
+    </div>
+  </div>
+
+  <!-- Overall performance table -->
+  <div class="card">
+    <div class="card-title">Overall Performance Summary (30 prompts per model)</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Avg Score</th>
+          <th>Avg Latency</th>
+          <th>Avg TPS</th>
+          <th>Min TPS</th>
+          <th>Max TPS</th>
+          <th>Score / sec</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="winner-row">
+          <td><span class="model-dot" style="background:var(--c3)"></span>gemma2:2b</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:96.7%;background:var(--c3)"></div></div>
+              <span style="color:var(--c3);font-weight:800">96.7%</span>
+            </div>
+          </td>
+          <td>5.98s</td>
+          <td style="color:var(--c3);font-weight:700">31.4</td>
+          <td>25.8</td>
+          <td>34.6</td>
+          <td style="color:var(--c3);font-weight:700">0.1615</td>
+        </tr>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c2)"></span>phi4-mini</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:80%;background:var(--c2)"></div></div>
+              <span>80.0%</span>
+            </div>
+          </td>
+          <td>8.21s</td>
+          <td>19.6</td>
+          <td>17.1</td>
+          <td>21.2</td>
+          <td>0.0975</td>
+        </tr>
+        <tr>
+          <td><span class="model-dot" style="background:var(--c1)"></span>llama3.2</td>
+          <td>
+            <div class="inline-bar">
+              <div class="inline-bar-track"><div class="inline-bar-fill" style="width:76.7%;background:var(--c1)"></div></div>
+              <span>76.7%</span>
+            </div>
+          </td>
+          <td>6.37s</td>
+          <td>25.7</td>
+          <td>21.7</td>
+          <td>28.1</td>
+          <td>0.1204</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Score by category -->
+  <div class="card">
+    <div class="card-title">Score by Category</div>
+    <div class="cat-chart">
+      <div class="cat-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--c3)"></span>gemma2:2b</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--c1)"></span>llama3.2</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--c2)"></span>phi4-mini</span>
+      </div>
+
+      <!-- code -->
+      <div class="cat-row">
+        <span class="cat-name">code</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- factual -->
+      <div class="cat-row">
+        <span class="cat-name">factual</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- summarization -->
+      <div class="cat-row">
+        <span class="cat-name">summarization</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:90%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct">90%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- edge -->
+      <div class="cat-row">
+        <span class="cat-name">edge cases</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:90%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct">90%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:80%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct">80%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:70%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct">70%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- json_structured -->
+      <div class="cat-row">
+        <span class="cat-name">json structured</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:90%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct">90%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:70%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct">70%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:70%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct">70%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- reasoning — THE BIG ONE -->
+      <div class="cat-row">
+        <span class="cat-name" style="color:var(--red)">reasoning ⚡</span>
+        <div class="cat-bars">
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c3)">gemma2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+            <span class="cat-bar-pct" style="color:var(--c3);font-weight:800">100%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c2)">phi4-mini</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:40%;background:var(--c2)"></div></div>
+            <span class="cat-bar-pct" style="color:var(--yellow)">40%</span>
+          </div>
+          <div class="cat-bar-wrap">
+            <span class="cat-bar-model" style="color:var(--c1)">llama3.2</span>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:20%;background:var(--c1)"></div></div>
+            <span class="cat-bar-pct" style="color:var(--red)">20%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="two-col">
+    <!-- Score by difficulty -->
+    <div class="card">
+      <div class="card-title">Score by Difficulty</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Difficulty</th>
+            <th style="color:var(--c3)">gemma2</th>
+            <th style="color:var(--c2)">phi4-mini</th>
+            <th style="color:var(--c1)">llama3.2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>easy</td><td>96.4%</td><td>78.6%</td><td>78.6%</td></tr>
+          <tr><td>medium</td><td>95.8%</td><td>87.5%</td><td>79.2%</td></tr>
+          <tr><td>hard</td><td style="color:var(--c3);font-weight:800">100%</td><td>62.5%</td><td class="highlight-slow">62.5%</td></tr>
+        </tbody>
+      </table>
+      <div class="diff-note" style="margin:12px;font-size:.78rem">
+        gemma2 <strong>improves</strong> at harder questions (100% hard vs 96.4% easy). llama3.2 and phi4-mini <strong>degrade</strong> significantly at hard difficulty.
+      </div>
+    </div>
+
+    <!-- Latency by category -->
+    <div class="card">
+      <div class="card-title">Avg Latency by Category (seconds)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th style="color:var(--c3)">gemma2</th>
+            <th style="color:var(--c1)">llama3.2</th>
+            <th style="color:var(--c2)">phi4-mini</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>code</td><td class="highlight-slow">18.40s</td><td>5.05s</td><td>9.54s</td></tr>
+          <tr><td>edge</td><td>4.92s</td><td>6.69s</td><td>9.31s</td></tr>
+          <tr><td>factual</td><td>2.44s</td><td>2.99s</td><td>7.43s</td></tr>
+          <tr><td>json</td><td>1.57s</td><td>4.71s</td><td>4.60s</td></tr>
+          <tr><td>reasoning</td><td>5.32s</td><td class="highlight-slow">15.70s</td><td class="highlight-slow">14.20s</td></tr>
+          <tr><td>summarization</td><td>3.26s</td><td>3.06s</td><td>4.17s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quality vs speed tradeoff -->
+  <div class="card">
+    <div class="card-title">Quality vs Speed Tradeoff — Score per Second (higher = better)</div>
+    <div class="cat-chart">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:16px">
+        Score/sec = avg_score ÷ avg_latency. The key metric: how much correct output per second do you get?
+      </div>
+      <div class="cat-bar-wrap" style="margin-bottom:12px">
+        <span class="cat-bar-model" style="font-size:.82rem;color:var(--c3);width:80px">gemma2:2b</span>
+        <div class="cat-bar-track" style="height:24px"><div class="cat-bar-fill" style="width:100%;background:var(--c3)"></div></div>
+        <span class="cat-bar-pct" style="color:var(--c3);font-weight:800;width:60px">0.1615</span>
+      </div>
+      <div class="cat-bar-wrap" style="margin-bottom:12px">
+        <span class="cat-bar-model" style="font-size:.82rem;color:var(--c1);width:80px">llama3.2</span>
+        <div class="cat-bar-track" style="height:24px"><div class="cat-bar-fill" style="width:74.5%;background:var(--c1)"></div></div>
+        <span class="cat-bar-pct" style="width:60px">0.1204</span>
+      </div>
+      <div class="cat-bar-wrap" style="margin-bottom:12px">
+        <span class="cat-bar-model" style="font-size:.82rem;color:var(--c2);width:80px">phi4-mini</span>
+        <div class="cat-bar-track" style="height:24px"><div class="cat-bar-fill" style="width:60.4%;background:var(--c2)"></div></div>
+        <span class="cat-bar-pct" style="width:60px">0.0975</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-model analysis -->
+  <div class="card">
+    <div class="card-title">Per-Model Deep Dive</div>
+    <div class="two-col" style="padding:16px;gap:12px;margin-bottom:0">
+      <div style="background:var(--surface2);border-radius:10px;padding:14px;border:1px solid rgba(251,146,60,.2)">
+        <div style="color:var(--c3);font-weight:800;font-size:.95rem;margin-bottom:10px">gemma2:2b · Google · 2B params</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.8">
+          Total prompts: 30<br>
+          Avg score: <strong style="color:var(--c3)">96.7%</strong><br>
+          Avg latency: 5.98s &nbsp;·&nbsp; Slowest: 21.22s &nbsp;·&nbsp; Fastest: 0.94s<br>
+          Best category: code (100%) &nbsp;·&nbsp; Worst: edge (90%)<br>
+          <span style="color:var(--c3)">Reasoning: 100% — correct on ALL 5 multi-step logic problems</span>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:10px;padding:14px">
+        <div style="color:var(--c2);font-weight:800;font-size:.95rem;margin-bottom:10px">phi4-mini · Microsoft · 3.8B params</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.8">
+          Total prompts: 30<br>
+          Avg score: <strong style="color:var(--c2)">80.0%</strong><br>
+          Avg latency: 8.21s &nbsp;·&nbsp; Slowest: 22.29s &nbsp;·&nbsp; Fastest: 1.86s<br>
+          Best category: code (100%) &nbsp;·&nbsp; Worst: reasoning (40%)<br>
+          <span style="color:var(--yellow)">Reasoning: 40% — failed train-timing and sheep-riddle problems</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px 16px">
+      <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-top:12px">
+        <div style="color:var(--c1);font-weight:800;font-size:.95rem;margin-bottom:10px">llama3.2 · Meta · 3B params</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.8">
+          Total prompts: 30 &nbsp;·&nbsp;
+          Avg score: <strong style="color:var(--c1)">76.7%</strong> &nbsp;·&nbsp;
+          Avg latency: 6.37s &nbsp;·&nbsp; Slowest: 54.18s &nbsp;·&nbsp; Fastest: 1.27s<br>
+          Best category: code (100%) &nbsp;·&nbsp; Worst: reasoning (20%)<br>
+          <span style="color:var(--red)">Reasoning: 20% — misinterpreted "all but 9 sheep died" as subtraction (17-9=8, correct is 9). Failed 4 of 5 logical reasoning tasks.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5 Key Findings</div>
+    <div class="findings">
+      <div class="finding">
+        <span class="finding-num">1</span>
+        <div>
+          <strong>Reasoning is the key differentiator — gemma2 100%, llama3.2 20%</strong>
+          <p>On 5 multi-step logic problems (trains, coin riddles, roses syllogism, sheep riddle, number sequence), gemma2 solved all 5 correctly. llama3.2 solved 1. phi4-mini solved 2. Gemma2's reasoning isn't just good — it's categorically better.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">2</span>
+        <div>
+          <strong>Code is a solved problem — all models score 100%</strong>
+          <p>Every model correctly generated working Python for all 5 code tasks (easy through hard). Code generation is now commodity-level even for 2B-parameter models running offline on a MacBook.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">3</span>
+        <div>
+          <strong>gemma2 gets harder with harder questions — unusual and impressive</strong>
+          <p>gemma2 scored 96.4% on easy, 95.8% on medium, and 100% on hard difficulty. Most models degrade as difficulty rises. gemma2 appears to engage more carefully on harder prompts rather than less.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">4</span>
+        <div>
+          <strong>All 3 models output numeric confidence in JSON tasks despite string schema</strong>
+          <p>When asked for confidence as "high"/"medium"/"low", all models occasionally outputted 0.95 (numeric). This directly confirms Phase 2's finding — Pydantic validation is not optional, it's essential to catch this drift.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num">5</span>
+        <div>
+          <strong>gemma2 is slower on code tasks — it writes more complete, commented code</strong>
+          <p>gemma2 took 18.4s on code tasks vs 5.05s for llama3.2. This "slowness" is because it writes more comprehensive solutions. On ALL 5 code tasks it scored 100% — the extra time is not wasted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════ SYSTEM TAB ═══════════════════════════ -->
+<section id="tab-system" class="tab-section">
+
+  <div class="phase-header">
+    <div>
+      <h2>System Overview</h2>
+      <p>Hardware, models, API endpoints, and the full technical stack powering this assistant.</p>
+    </div>
+    <span class="phase-badge">Apple M1 · 8 GB RAM</span>
+  </div>
+
+  <!-- Hardware + stack -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Hardware</div>
+      <table class="data-table">
+        <tbody>
+          <tr><td style="color:var(--muted)">Computer</td><td>Apple MacBook (M1 chip)</td></tr>
+          <tr><td style="color:var(--muted)">RAM</td><td>8 GB unified memory</td></tr>
+          <tr><td style="color:var(--muted)">GPU</td><td>M1 integrated (7-core) — Metal acceleration</td></tr>
+          <tr><td style="color:var(--muted)">OS</td><td>macOS</td></tr>
+          <tr><td style="color:var(--muted)">Internet required</td><td style="color:var(--green);font-weight:700">None — fully offline</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Tech Stack</div>
+      <table class="data-table">
+        <tbody>
+          <tr><td style="color:var(--muted)">Python</td><td>3.9.6</td></tr>
+          <tr><td style="color:var(--muted)">Ollama</td><td>v0.18.2 — local LLM runner</td></tr>
+          <tr><td style="color:var(--muted)">FastAPI</td><td>web server (REST + SSE streaming)</td></tr>
+          <tr><td style="color:var(--muted)">Pydantic</td><td>v2.8.2 — JSON schema validation</td></tr>
+          <tr><td style="color:var(--muted)">python-dotenv</td><td>env var loading from .env</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Models -->
+  <div class="sys-grid">
+    <div class="model-card" style="border-top:2px solid var(--c1)">
+      <div class="model-card-top">
+        <div class="model-card-icon" style="background:rgba(74,222,128,.1)">🦙</div>
+        <div>
+          <div class="model-card-name" style="color:var(--c1)">llama3.2</div>
+          <div class="model-card-maker">Meta AI</div>
+        </div>
+      </div>
+      <div class="model-spec"><span class="model-spec-label">Parameters</span><span class="model-spec-value">3 billion</span></div>
+      <div class="model-spec"><span class="model-spec-label">Disk size</span><span class="model-spec-value">2.0 GB</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 1 speed</span><span class="model-spec-value">27.8 tok/s</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 2 success</span><span class="model-spec-value" style="color:var(--green)">100%</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 3 score</span><span class="model-spec-value">76.7%</span></div>
+      <div class="model-spec"><span class="model-spec-label">Best at</span><span class="model-spec-value">Balance · concise answers</span></div>
+    </div>
+
+    <div class="model-card" style="border-top:2px solid var(--c2)">
+      <div class="model-card-top">
+        <div class="model-card-icon" style="background:rgba(96,165,250,.1)">🔷</div>
+        <div>
+          <div class="model-card-name" style="color:var(--c2)">phi4-mini</div>
+          <div class="model-card-maker">Microsoft Research</div>
+        </div>
+      </div>
+      <div class="model-spec"><span class="model-spec-label">Parameters</span><span class="model-spec-value">3.8 billion</span></div>
+      <div class="model-spec"><span class="model-spec-label">Disk size</span><span class="model-spec-value">2.5 GB</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 1 speed</span><span class="model-spec-value">21.9 tok/s</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 2 success</span><span class="model-spec-value" style="color:var(--yellow)">92.9%</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 3 score</span><span class="model-spec-value">80.0%</span></div>
+      <div class="model-spec"><span class="model-spec-label">Best at</span><span class="model-spec-value">Detail · academic depth</span></div>
+    </div>
+
+    <div class="model-card" style="border-top:2px solid var(--c3)">
+      <div class="model-card-top">
+        <div class="model-card-icon" style="background:rgba(251,146,60,.1)">💎</div>
+        <div>
+          <div class="model-card-name" style="color:var(--c3)">gemma2:2b</div>
+          <div class="model-card-maker">Google DeepMind</div>
+        </div>
+      </div>
+      <div class="model-spec"><span class="model-spec-label">Parameters</span><span class="model-spec-value">2 billion</span></div>
+      <div class="model-spec"><span class="model-spec-label">Disk size</span><span class="model-spec-value">1.6 GB</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 1 speed</span><span class="model-spec-value" style="color:var(--c3)">32.7 tok/s ⚡</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 2 success</span><span class="model-spec-value" style="color:var(--green)">100% (0 retries)</span></div>
+      <div class="model-spec"><span class="model-spec-label">Phase 3 score</span><span class="model-spec-value" style="color:var(--c3)">96.7% 🏆</span></div>
+      <div class="model-spec"><span class="model-spec-label">Best at</span><span class="model-spec-value" style="color:var(--c3)">Everything — clear winner</span></div>
+    </div>
+  </div>
+
+  <!-- API endpoints -->
+  <div class="card">
+    <div class="card-title">API Endpoints (all on localhost:8000)</div>
+    <div class="endpoint-list">
+      <div class="endpoint-row">
+        <span class="method-badge method-get">GET</span>
+        <span class="ep-path">/</span>
+        <span class="ep-desc">— serves this UI (index.html)</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-get">GET</span>
+        <span class="ep-path">/health</span>
+        <span class="ep-desc">— liveness check → {"status":"healthy"}</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-get">GET</span>
+        <span class="ep-path">/models</span>
+        <span class="ep-desc">— list available models dynamically from Ollama</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-post">POST</span>
+        <span class="ep-path">/chat</span>
+        <span class="ep-desc">— full blocking chat, returns response + metrics JSON</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-post">POST</span>
+        <span class="ep-path">/stream</span>
+        <span class="ep-desc">— streaming chat via SSE (this tab uses this endpoint)</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-post">POST</span>
+        <span class="ep-path">/structured/sentiment</span>
+        <span class="ep-desc">— classify sentiment → {text, sentiment, confidence, reasoning}</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-post">POST</span>
+        <span class="ep-path">/structured/extract</span>
+        <span class="ep-desc">— extract entities → {name, age, job, city}</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="method-badge method-post">POST</span>
+        <span class="ep-path">/structured/fact</span>
+        <span class="ep-desc">— structured fact answer → {answer, confidence, reasoning}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project timeline -->
+  <div class="card">
+    <div class="card-title">Project Timeline — 3 Phases Complete</div>
+    <div class="findings">
+      <div class="finding">
+        <span class="finding-num" style="background:rgba(74,222,128,.1);border-color:var(--c1);color:var(--c1)">P1</span>
+        <div>
+          <strong>Phase 1 — Speed Benchmark (March 25, 2026)</strong>
+          <p>Built Ollama client, FastAPI server, streaming UI, benchmark runner, and analyzer. Tested 10 questions × 3 models. Discovered: all models pass hallucination tests, gemma2 is fastest, phi4-mini is most detailed.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num" style="background:rgba(96,165,250,.1);border-color:var(--c2);color:var(--c2)">P2</span>
+        <div>
+          <strong>Phase 2 — Structured Output (March 26, 2026)</strong>
+          <p>Built Pydantic schemas, JSON extractor with 4 fallback strategies, error-aware retry logic. Added /structured/* endpoints. Ran 42-test suite. Key insight: prompt format matters more than model size.</p>
+        </div>
+      </div>
+      <div class="finding">
+        <span class="finding-num" style="background:rgba(251,146,60,.1);border-color:var(--c3);color:var(--c3)">P3</span>
+        <div>
+          <strong>Phase 3 — Quality vs Speed (March 26, 2026)</strong>
+          <p>Built 30-prompt benchmark covering 6 categories × 3 difficulties. Ran 90 total sessions. Applied 62 manual scores to correct auto-scorer blind spots. Key finding: gemma2:2b dominates all three dimensions — quality, speed, and efficiency.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+  /* ────────────────── TAB SWITCHING ────────────────── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    });
+  });
+
+  /* ────────────────── CHAT ────────────────── */
+  const ID = { 'llama3.2': 'llama32', 'phi4-mini': 'phi4mini', 'gemma2:2b': 'gemma22b' };
+  const MODEL_COLOR  = { 'llama3.2': 'var(--c1)', 'phi4-mini': 'var(--c2)', 'gemma2:2b': 'var(--c3)' };
+  const MODEL_MAKER  = { 'llama3.2': 'Meta', 'phi4-mini': 'Microsoft', 'gemma2:2b': 'Google' };
+  const MODELS = ['llama3.2', 'phi4-mini', 'gemma2:2b'];
+  let roundResults = {};
+
+  function toHtml(text) {
+    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    let out = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+      `<pre><code>${esc(code.trim())}</code></pre>`);
+    out = out.replace(/`([^`\n]+)`/g, (_, c) => `<code>${esc(c)}</code>`);
+    out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    out = out.replace(/^[\-\*] (.+)$/gm, '<li>$1</li>');
+    out = out.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+    out = out.split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+    return out;
+  }
+
+  async function streamModel(prompt, model) {
+    const id   = ID[model];
+    const resp = document.getElementById('resp-' + id);
+    const met  = document.getElementById('met-'  + id);
+    const card = document.getElementById('mc-'   + id);
+
+    resp.innerHTML = '';
+    met.classList.add('hidden');
+    card.style.borderColor = MODEL_COLOR[model].replace('var(--','rgba(').replace(')',',.5)');
+
+    const dots = document.createElement('div');
+    dots.className = 'dots';
+    dots.innerHTML = '<span></span><span></span><span></span>';
+    resp.appendChild(dots);
+
+    let rawText = '', started = false;
+
+    try {
+      const res = await fetch('/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt,
+          model,
+          temperature: parseFloat(document.getElementById('temperature').value)
+        })
+      });
+
+      if (!res.ok) {
+        resp.innerHTML = `<span class="error-msg">Server error: HTTP ${res.status}</span>`;
+        card.style.borderColor = '';
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          let data;
+          try { data = JSON.parse(line.slice(6)); } catch { continue; }
+
+          if (data.token) {
+            if (!started) { resp.innerHTML = ''; started = true; }
+            rawText += data.token;
+            resp.textContent = rawText;
+            const cur = document.createElement('span');
+            cur.className = 'cursor';
+            resp.appendChild(cur);
+            resp.scrollTop = resp.scrollHeight;
+
+          } else if (data.done) {
+            resp.innerHTML = toHtml(rawText);
+            card.style.borderColor = '';
+            const m = data.metrics;
+            document.getElementById('tps-'  + id).textContent = m.tokens_per_second + ' tok/s';
+            document.getElementById('lat-'  + id).textContent = m.total_latency_s + 's';
+            document.getElementById('tok-'  + id).textContent = m.tokens_generated;
+            document.getElementById('ttft-' + id).textContent = m.time_to_first_token_ms + 'ms';
+            met.classList.remove('hidden');
+            roundResults[model] = m;
+
+          } else if (data.error) {
+            resp.innerHTML = `<span class="error-msg">Error: ${data.error}</span>`;
+            card.style.borderColor = '';
+          }
+        }
+      }
+    } catch (err) {
+      resp.innerHTML = `<span class="error-msg">Connection error: ${err.message}</span>`;
+      card.style.borderColor = '';
+    }
+  }
+
+  function showRoundComparison() {
+    if (Object.keys(roundResults).length < 3) return;
+
+    const bestLat   = MODELS.reduce((a, b) => roundResults[a].total_latency_s       <= roundResults[b].total_latency_s       ? a : b);
+    const bestSpeed = MODELS.reduce((a, b) => roundResults[a].tokens_per_second     >= roundResults[b].tokens_per_second     ? a : b);
+    const bestTTFT  = MODELS.reduce((a, b) => roundResults[a].time_to_first_token_ms <= roundResults[b].time_to_first_token_ms ? a : b);
+
+    const cols = document.getElementById('cmp-cols');
+    cols.innerHTML = '';
+
+    MODELS.forEach(model => {
+      const m  = roundResults[model];
+      const iL = model === bestLat, iS = model === bestSpeed, iT = model === bestTTFT;
+      const div = document.createElement('div');
+      div.className = 'cmp-col' + (iL ? ' winner' : '');
+      div.innerHTML = `
+        <div class="cmp-m">
+          <span style="color:${MODEL_COLOR[model]}">${model}</span>
+          <span class="cmp-maker">${MODEL_MAKER[model]}</span>
+        </div>
+        <div class="cmp-r">
+          <span class="cmp-rl">Latency</span>
+          <span class="cmp-rv${iL ? '' : ' dim'}">${m.total_latency_s}s${iL ? ' <span class="w-badge">Best</span>' : ''}</span>
+        </div>
+        <div class="cmp-r">
+          <span class="cmp-rl">Speed</span>
+          <span class="cmp-rv${iS ? '' : ' dim'}">${m.tokens_per_second} tok/s${iS ? ' <span class="w-badge">Best</span>' : ''}</span>
+        </div>
+        <div class="cmp-r">
+          <span class="cmp-rl">TTFT</span>
+          <span class="cmp-rv${iT ? '' : ' dim'}">${m.time_to_first_token_ms}ms${iT ? ' <span class="w-badge">Best</span>' : ''}</span>
+        </div>
+        <div class="cmp-r">
+          <span class="cmp-rl">Tokens</span>
+          <span class="cmp-rv">${m.tokens_generated}</span>
+        </div>
+      `;
+      cols.appendChild(div);
+    });
+
+    const sameWinner = bestLat === bestSpeed && bestSpeed === bestTTFT;
+    document.getElementById('verdict-row').innerHTML = `
+      <div><span class="verdict-label">Best Latency</span><span class="verdict-value" style="color:${MODEL_COLOR[bestLat]}">${bestLat} (${roundResults[bestLat].total_latency_s}s)</span></div>
+      <div><span class="verdict-label">Fastest Speed</span><span class="verdict-value" style="color:${MODEL_COLOR[bestSpeed]}">${bestSpeed} (${roundResults[bestSpeed].tokens_per_second} tok/s)</span></div>
+      <div><span class="verdict-label">Quickest Start</span><span class="verdict-value" style="color:${MODEL_COLOR[bestTTFT]}">${bestTTFT} (${roundResults[bestTTFT].time_to_first_token_ms}ms)</span></div>
+      ${sameWinner ? `<div><span class="verdict-label">Sweep</span><span class="verdict-value" style="color:${MODEL_COLOR[bestLat]}">${bestLat} won all three</span></div>` : ''}
+    `;
+
+    const cmp = document.getElementById('round-cmp');
+    cmp.classList.add('visible');
+    cmp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function askAll() {
+    const prompt = document.getElementById('prompt').value.trim();
+    if (!prompt) return;
+
+    roundResults = {};
+    document.getElementById('round-cmp').classList.remove('visible');
+    document.getElementById('send-btn').disabled = true;
+
+    await Promise.all(MODELS.map(m => streamModel(prompt, m)));
+
+    showRoundComparison();
+    document.getElementById('send-btn').disabled = false;
+  }
+
+  document.getElementById('prompt').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askAll(); }
+  });
+
+  document.getElementById('prompt').addEventListener('input', function () {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+  });
+
+  /* ────────────────── PHASE 2 DEMO ────────────────── */
+  const DEMO_PLACEHOLDERS = {
+    sentiment: 'e.g. "I absolutely loved the product, best purchase this year!"',
+    extract:   'e.g. "Sarah is 32 years old and works as a software engineer in Seattle."',
+    fact:      'e.g. "What is the boiling point of water at sea level?"'
+  };
+
+  document.getElementById('demo-task').addEventListener('change', function () {
+    document.getElementById('demo-input').placeholder = DEMO_PLACEHOLDERS[this.value];
+    document.getElementById('demo-result').classList.add('hidden');
+  });
+
+  document.getElementById('demo-input').placeholder = DEMO_PLACEHOLDERS['sentiment'];
+
+  async function runDemo() {
+    const task  = document.getElementById('demo-task').value;
+    const model = document.getElementById('demo-model').value;
+    const temp  = parseFloat(document.getElementById('demo-temp').value);
+    const input = document.getElementById('demo-input').value.trim();
+    const btn   = document.getElementById('demo-run-btn');
+    const result= document.getElementById('demo-result');
+
+    if (!input) { alert('Please enter some text first.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Running…';
+    result.classList.remove('hidden');
+    result.textContent = 'Calling /structured/' + task + ' …';
+
+    try {
+      const res = await fetch('/structured/' + task, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: input, model, temperature: temp, max_retries: 1 })
+      });
+      const data = await res.json();
+      result.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      result.textContent = 'Error: ' + err.message;
+      result.style.color = 'var(--red)';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '▶ Run';
+    }
+  }
+</script>
+</body>
+</html>

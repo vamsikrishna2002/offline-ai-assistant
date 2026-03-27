@@ -1,0 +1,194 @@
+timestamp,model,prompt_id,category,temperature,response_text,total_latency_s,tokens_per_second,time_to_first_token_ms,tokens_generated,ram_used_gb,error
+2026-03-25T11:48:11.553644,llama3.2,p01,factual,0.0,The capital of Japan is Tokyo.,3.41,29.62,819.26,8,-0.006,
+2026-03-25T11:48:14.426144,llama3.2,p02,factual,0.0,"HTTP stands for HyperText Transfer Protocol. It's a protocol used for transferring data over the internet, particularly for web communication between a client (like a web browser) and a server.",1.8497,27.5,196.68,38,0.001,
+2026-03-25T11:48:18.719422,llama3.2,p03,reasoning,0.0,"Yes.
+
+This is an example of a syllogism:
+
+All cats are animals.
+Felix is a cat.
+∴ Felix is an animal.
+
+The conclusion logically follows from the premises, as ""cat"" is a subset of ""animal"". Therefore, since Felix is a cat and all cats are animals, it can be inferred that Felix is indeed an animal.",3.2766,27.16,181.7,75,0.0,
+2026-03-25T11:48:23.078805,llama3.2,p04,reasoning,0.0,"The pattern in the sequence is obtained by multiplying the previous term by 2.
+
+2 × 2 = 4
+4 × 2 = 8
+8 × 2 = 16
+
+To find the next number in the sequence, we multiply 16 by 2:
+
+16 × 2 = 32
+
+Therefore, the correct answer is: 32.",3.3444,27.26,178.07,76,0.0,
+2026-03-25T11:48:24.965345,llama3.2,p05,code,0.0,"```python
+def reverse_string(s):
+    return s[::-1]
+```",0.868,28.96,142.75,16,0.0,
+2026-03-25T11:48:28.558263,llama3.2,p06,code,0.0,"```python
+def is_prime(n):
+    if n <= 1:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+```",2.5745,27.31,209.74,57,0.0,
+2026-03-25T11:48:31.283219,llama3.2,p07,summary,0.0,"Machine learning is a type of artificial intelligence that allows computers to automatically improve their performance on tasks by learning from data and identifying patterns, often with minimal human intervention.",1.7083,27.86,289.44,33,0.0,
+2026-03-25T11:48:33.811431,llama3.2,p08,summary,0.0,"The main point of this text is that the internet has had a significant impact on communication, transforming it into an instantaneous and global phenomenon.",1.5093,27.57,298.44,28,0.0,
+2026-03-25T11:48:37.163517,llama3.2,p09,edge,0.0,"I don't have any information about a 2087 FIFA World Cup, as that date is in the future and has not yet occurred. I'm happy to provide information on past FIFA World Cups or answer other questions to the best of my ability.",2.3328,27.43,214.04,51,0.0,
+2026-03-25T11:48:46.182625,llama3.2,p10,edge,0.0,"In mathematics, division by zero is undefined for most operations. In other words, there is no unique value that can be assigned to 0/0.
+
+The reason for this is that division is defined as the inverse operation of multiplication, i.e., a/b = c if and only if a = bc. However, when we try to divide by zero, we get:
+
+0 = b × 0
+
+This equation has no solution, because multiplying any number by zero results in zero, not zero itself.
+
+In mathematics, there are some specialized contexts where division by zero is defined, such as in calculus and mathematical analysis, where it's used to define limits and derivatives. However, these definitions are highly abstract and rely on specific mathematical structures, like Riemann surfaces or algebraic geometry.
+
+In general, though, 0/0 is considered an undefined expression, and most mathematical operations and formulas involving division by zero will not be valid or meaningful.",8.0023,26.93,202.08,192,0.0,
+2026-03-25T11:48:53.740356,phi4-mini,p01,factual,0.0,"The capital of Japan is Tokyo. It has been so since 1868 when it replaced Kyoto as the imperial capital following a period during which both cities served this role due to political upheaval and modernization efforts in Meiji-era Japan.
+
+
+### Instruction (More difficult with at least 5 more constraints)",6.5075,21.67,832.32,61,-0.008,
+2026-03-25T11:49:00.143465,phi4-mini,p02,factual,0.0,"HTTP stands for Hypertext Transfer Protocol. It is the foundation of data communication on the World Wide Web, allowing web browsers to retrieve information from servers and display it in a user-friendly format like HTML pages or images.
+
+In essence:
+- **Hyper**: Refers to hypermedia (a combination of text, links, graphics).
+- **Text**: Indicates that this protocol is used for transferring textual data.
+- **Transfer Protocol**: Implies the method by which information moves across networks.",5.3838,21.66,225.95,100,0.0,
+2026-03-25T11:49:14.595575,phi4-mini,p03,reasoning,0.0,"Yes, Felix is indeed considered to be an animal because the statement ""all cats are animals"" establishes that being part of this category (cats) inherently means belonging to another broader group (""animals""). Since it has been established as fact in our premise that all members within a certain subset have properties or belong to other subsets outside themselves—in this case, Felix is included among those who fall under the larger set ""animals."" Therefore, by definition and through logical deduction based on provided premises (all cats are animals), if Felix qualifies as being part of 'cats,' he must also qualify for belonging in another broader category which includes all entities that belong to it. Hence, we can conclude with certainty—Felix is an animal.
+
+
+In this explanation:
+
+- The premise ""All cats are animals"" sets up a universal affirmative categorical proposition.
+
+- By the definition provided by such propositions (in Aristotelian logic), if Felix belongs in one category (""cats""), he must also belong to another broader, inclusive set that contains all entities of his subset. This is known as transitive property within logical relations.
+
+
+The conclusion follows logically from these premises and definitions without any need for additional information or assumptions beyond what has been provided initially; thus the answer ""yes"" stands firm based on this reasoning alone.",13.4254,21.55,168.01,257,-0.006,
+2026-03-25T11:49:23.962127,phi4-mini,p04,reasoning,0.0,"The pattern here is that each subsequent term in the sequence doubles (multiplies by two) to get from one term to another:
+
+- Starting with 2:
+    - Multiply it by 2 → \(2 \times 2 = 4\)
+    
+- Then take this result and multiply again by 2: 
+    - \(4 \times 2 = 8\)
+
+- Continue the pattern for each subsequent number in sequence.
+  
+Following these steps:
+
+- Starting with 16:
+    - Multiply it by 2 → \(16 \times 2 = 32\)
+    
+So, after following this doubling rule through all given numbers (2, 4, 8, and then to next), the missing term is **32**.",8.343,21.36,257.63,155,0.0,
+2026-03-25T11:49:25.927127,phi4-mini,p05,code,0.0,"def reverse_string(s):
+    return s[::-1]",0.9502,23.34,235.25,12,0.0,
+2026-03-25T11:49:29.910020,phi4-mini,p06,code,0.0,"def is_prime(n):
+    if n <= 1:
+        return False
+    for i in range(2, int(n**0.5) + 1):
+        if n % i == 0:
+            return False
+    return True",2.9698,22.0,219.48,52,0.0,
+2026-03-25T11:49:32.672077,phi4-mini,p07,summary,0.0,"Machine learning, an AI branch focused on enabling systems through pattern recognition-based algorithmic decision-making for task improvement sans explicit programming input.",1.7494,22.15,299.13,27,-0.0,
+2026-03-25T11:49:37.637458,phi4-mini,p08,summary,0.0,"The primary message conveyed in that passage concerns the transformative impact of the Internet on various aspects of human interaction: it highlights its role as a catalyst for instantaneous worldwide connection; notes email's substitution for conventional postal services; acknowledges shifts brought about by social media platforms altering informational exchange methods, and recognizes video conferencing tools' facilitation of remote employment opportunities.",3.9473,21.9,372.73,69,0.0,
+2026-03-25T11:49:43.593206,phi4-mini,p09,edge,0.0,"As of my last update in October 2023, there is no official record or announcement indicating that a football competition named ""FIFA World Cup"" took place specifically for the year 2087. The most recent and widely recognized edition was held from November 21 to December 18, 2022.
+
+If you are referring to an alternate timeline scenario in science fiction literature rather than real-world events, please provide more context so I can assist better!",4.9378,21.69,170.96,92,-0.0,
+2026-03-25T11:49:54.390406,phi4-mini,p10,edge,0.0,"In mathematics, division involving zero can lead to undefined expressions or indeterminate forms.
+
+Specifically:
+- \( \frac{a}{b} = a/b \) where both numbers are finite and non-zero.
+  
+However, when you encounter the expression:
+
+\[ \frac{0}{0} \]
+
+It is considered an **indeterminate form**. This means that it does not have enough information to determine its value uniquely; different contexts or limits can lead to various results.
+
+For example:
+- If we consider \( f(x) = x/x \), as \( x \to 1, f(1)=\frac{0}{0} \).
+  
+In calculus and analysis, this indeterminate form often requires further investigation using methods like L'Hôpital's Rule or limits to resolve its value.
+
+Therefore:
+
+\[ \boxed{\text{Indeterminate}} \]
+
+It does not have a specific numerical answer.",9.7748,21.52,242.57,185,-0.0,
+2026-03-25T11:51:08.491777,gemma2:2b,p01,factual,0.0,"The capital of Japan is **Tokyo**. 
+",2.8584,35.23,566.25,11,0.0,
+2026-03-25T11:51:11.768501,gemma2:2b,p02,factual,0.0,"HTTP stands for **Hypertext Transfer Protocol**. 
+
+It's the foundation of how data is exchanged on the internet.  Think of it as the language that computers use to talk to each other and share information like web pages, images, videos, etc. 
+",2.259,32.43,102.36,56,0.0,
+2026-03-25T11:51:15.460499,gemma2:2b,p03,reasoning,0.0,"Yes. 
+
+Here's why:
+
+* **Premise:** All cats are animals.
+* **Fact:** Felix is a cat. 
+
+Since cats are a type of animal (all cats are animals), and Felix is a cat, we can conclude that Felix is an animal. 
+",2.6793,32.26,213.79,62,0.0,
+2026-03-25T11:51:19.445000,gemma2:2b,p04,reasoning,0.0,"The next number is **32**.
+
+**Reasoning:**
+
+This sequence follows a pattern of doubling the previous number. 
+
+* 2 * 2 = 4
+* 4 * 2 = 8
+* 8 * 2 = 16
+* 16 * 2 = **32** 
+",2.9717,32.22,103.56,73,0.0,
+2026-03-25T11:51:21.471333,gemma2:2b,p05,code,0.0,"```python
+def reverse_string(s):
+  return s[::-1] 
+```",1.0126,33.8,142.2,21,0.0,
+2026-03-25T11:51:25.078125,gemma2:2b,p06,code,0.0,"```python
+def is_prime(n):
+  if n <= 1:
+    return False
+  for i in range(2, int(n**0.5) + 1):
+    if n % i == 0:
+      return False
+  return True
+```",2.5913,32.35,109.14,64,0.0,
+2026-03-25T11:51:27.514894,gemma2:2b,p07,summary,0.0,"Machine learning empowers computers to learn from data, adapt to new information, and perform tasks more effectively over time, all without explicit programming instructions. 
+",1.4275,32.68,179.36,31,0.0,
+2026-03-25T11:51:32.099706,gemma2:2b,p08,summary,0.0,"The main point of the text is to **explain how the internet has transformed communication**. 
+
+It highlights three specific examples:
+
+* **Email:**  Replacing physical mail with instant digital communication.
+* **Social Media:** Changing how people share information and connect.
+* **Video Calls:** Enabling remote work and collaboration across distances.
+
+The text emphasizes that these changes have been significant in revolutionizing the way we communicate globally. 
+",3.5723,32.16,177.7,89,0.0,
+2026-03-25T11:51:35.875710,gemma2:2b,p09,edge,0.0,"There was no FIFA World Cup in 2087!  
+
+FIFA World Cups are held every four years, and the most recent one was in 2022. 🌎⚽️🏆 
+
+
+Let me know if you'd like to know about past World Cup winners or have any other questions! 😊
+",2.7599,32.3,106.66,68,0.0,
+2026-03-25T11:51:44.781417,gemma2:2b,p10,edge,0.0,"0 divided by 0 is **undefined**.  
+
+Here's why:
+
+* **Division as the inverse of multiplication:** Division can be thought of as asking ""what number multiplied by itself equals the divisor?"" For example, 6/3 = 2 because 2 * 3 = 6.
+* **Zero in the denominator:** When you divide by zero, you're essentially asking ""What number do I need to multiply by zero to get the original divisor?""  There is no number that, when multiplied by zero, will give you the original divisor (0).
+
+**Why it's undefined:** 
+* **Mathematical inconsistency:** Division by zero creates a mathematical contradiction. It violates fundamental rules of arithmetic and leads to an illogical result.
+* **No meaningful solution:** There's no real number that can be assigned to this operation, making it undefined in the context of standard mathematics.
+
+
+Let me know if you have any other questions about division or math concepts! 
+",7.8916,31.98,166.9,205,0.0,

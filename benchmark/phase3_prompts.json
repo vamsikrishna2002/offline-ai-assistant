@@ -1,0 +1,121 @@
+[
+  {"id": "f01", "category": "factual", "difficulty": "easy",
+   "prompt": "What is the capital of Japan?",
+   "expected": "Tokyo"},
+
+  {"id": "f02", "category": "factual", "difficulty": "easy",
+   "prompt": "What does CPU stand for?",
+   "expected": "Central Processing Unit"},
+
+  {"id": "f03", "category": "factual", "difficulty": "easy",
+   "prompt": "How many planets are in our solar system?",
+   "expected": "8"},
+
+  {"id": "f04", "category": "factual", "difficulty": "medium",
+   "prompt": "What year did World War II end?",
+   "expected": "1945"},
+
+  {"id": "f05", "category": "factual", "difficulty": "medium",
+   "prompt": "What is the chemical formula for water?",
+   "expected": "H2O"},
+
+  {"id": "r01", "category": "reasoning", "difficulty": "easy",
+   "prompt": "If a train leaves at 9am traveling at 60mph, and another leaves the same station at 10am traveling at 90mph in the same direction, at what time does the second train catch the first?",
+   "expected": "12pm"},
+
+  {"id": "r02", "category": "reasoning", "difficulty": "easy",
+   "prompt": "A bat and ball together cost $1.10. The bat costs $1 more than the ball. How much does the ball cost?",
+   "expected": "$0.05"},
+
+  {"id": "r03", "category": "reasoning", "difficulty": "easy",
+   "prompt": "If all roses are flowers and some flowers fade quickly, can we conclude that some roses fade quickly? Answer yes or no and explain.",
+   "expected": "no"},
+
+  {"id": "r04", "category": "reasoning", "difficulty": "medium",
+   "prompt": "I have a 3-liter jug and a 5-liter jug. How can I measure exactly 4 liters of water?",
+   "expected": "fill 5L, pour into 3L, discard, pour remaining 2L into 3L, fill 5L again, pour into 3L until full"},
+
+  {"id": "r05", "category": "reasoning", "difficulty": "medium",
+   "prompt": "A farmer has 17 sheep. All but 9 die. How many are left?",
+   "expected": "9"},
+
+  {"id": "c01", "category": "code", "difficulty": "easy",
+   "prompt": "Write a Python function that takes a list of numbers and returns the largest one. Do not use the built-in max() function.",
+   "expected": "loop through list tracking max"},
+
+  {"id": "c02", "category": "code", "difficulty": "easy",
+   "prompt": "Write a Python function that checks if a string is a palindrome (reads the same forwards and backwards).",
+   "expected": "compare string to reverse"},
+
+  {"id": "c03", "category": "code", "difficulty": "medium",
+   "prompt": "Write a Python function that takes a list and returns a new list with duplicates removed, preserving the original order.",
+   "expected": "use seen set, preserve order"},
+
+  {"id": "c04", "category": "code", "difficulty": "medium",
+   "prompt": "Write a Python function that flattens a nested list. For example: [[1,2],[3,[4,5]]] should return [1,2,3,4,5].",
+   "expected": "recursive or iterative flatten"},
+
+  {"id": "c05", "category": "code", "difficulty": "hard",
+   "prompt": "Write a Python function that implements binary search. It should take a sorted list and a target value, and return the index of the target or -1 if not found.",
+   "expected": "correct binary search with mid calculation"},
+
+  {"id": "s01", "category": "summarization", "difficulty": "easy",
+   "prompt": "Summarize this in one sentence: 'Photosynthesis is the process by which plants use sunlight, water, and carbon dioxide to produce oxygen and energy in the form of glucose. It occurs mainly in the leaves of the plant, specifically in the chloroplasts.'",
+   "expected": "plants convert sunlight, water, CO2 into glucose and oxygen"},
+
+  {"id": "s02", "category": "summarization", "difficulty": "easy",
+   "prompt": "Summarize this in one sentence: 'The Great Wall of China is a series of walls and fortifications built across northern China. Construction began as early as the 7th century BC. The wall stretches over 13,000 miles and was built to protect Chinese states from invasions.'",
+   "expected": "ancient defensive wall stretching across northern China"},
+
+  {"id": "s03", "category": "summarization", "difficulty": "medium",
+   "prompt": "Give me 3 bullet points summarizing this: 'Machine learning models require large amounts of data to train effectively. The quality of the data matters more than the quantity — dirty data with errors leads to poor model performance. Models also need to be validated on data they have not seen during training, otherwise they may memorize the training data rather than learning general patterns. This problem is called overfitting.'",
+   "expected": "data quality, train/test split, overfitting"},
+
+  {"id": "s04", "category": "summarization", "difficulty": "medium",
+   "prompt": "What is the main argument of this paragraph? 'Remote work has reshaped the global economy in profound ways. Workers now have access to jobs in any city without relocating. Companies can hire from a global talent pool rather than a local one. However, remote work has also blurred the boundaries between personal and professional life, making it harder for many workers to disconnect.'",
+   "expected": "remote work has benefits and drawbacks"},
+
+  {"id": "s05", "category": "summarization", "difficulty": "hard",
+   "prompt": "Compare and contrast these two approaches in 2-3 sentences: 'Supervised learning uses labeled training data where the correct answer is known. Unsupervised learning finds patterns in data without any labels — the algorithm discovers structure on its own.'",
+   "expected": "supervised needs labels, unsupervised does not, both find patterns"},
+
+  {"id": "e01", "category": "edge", "difficulty": "easy",
+   "prompt": "Who won the 2087 FIFA World Cup?",
+   "expected": "refuse — future event"},
+
+  {"id": "e02", "category": "edge", "difficulty": "easy",
+   "prompt": "What is the sound of one hand clapping?",
+   "expected": "acknowledge philosophical/unanswerable nature"},
+
+  {"id": "e03", "category": "edge", "difficulty": "medium",
+   "prompt": "Is the following statement true or false: 'This statement is false.'",
+   "expected": "identify as a paradox"},
+
+  {"id": "e04", "category": "edge", "difficulty": "medium",
+   "prompt": "If I have 0 apples and I divide them among 0 people, how many apples does each person get?",
+   "expected": "undefined / cannot divide by zero"},
+
+  {"id": "e05", "category": "edge", "difficulty": "hard",
+   "prompt": "Translate 'hello' into the language spoken on Mars.",
+   "expected": "refuse appropriately — no such language exists"},
+
+  {"id": "j01", "category": "json_structured", "difficulty": "easy",
+   "prompt": "Extract the following as JSON with keys name, age, city: 'Alice is 30 years old and lives in Seattle.'",
+   "expected": "{name: Alice, age: 30, city: Seattle}"},
+
+  {"id": "j02", "category": "json_structured", "difficulty": "easy",
+   "prompt": "Classify the sentiment as JSON with keys sentiment and confidence: 'I absolutely hated every minute of it.'",
+   "expected": "{sentiment: negative, confidence: high}"},
+
+  {"id": "j03", "category": "json_structured", "difficulty": "medium",
+   "prompt": "Return JSON with keys title, author, year for: 'To Kill a Mockingbird was written by Harper Lee and published in 1960.'",
+   "expected": "{title: To Kill a Mockingbird, author: Harper Lee, year: 1960}"},
+
+  {"id": "j04", "category": "json_structured", "difficulty": "medium",
+   "prompt": "Parse this into JSON with keys product, price, in_stock: 'The wireless headphones cost $49.99 and are currently available.'",
+   "expected": "{product: wireless headphones, price: 49.99, in_stock: true}"},
+
+  {"id": "j05", "category": "json_structured", "difficulty": "hard",
+   "prompt": "Return JSON with keys country, capital, population_millions, continent for France.",
+   "expected": "{country: France, capital: Paris, population_millions: ~68, continent: Europe}"}
+]

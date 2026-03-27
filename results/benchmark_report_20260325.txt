@@ -1,0 +1,442 @@
+================================================================================
+        OFFLINE AI ASSISTANT — BENCHMARK REPORT
+        Date: March 25, 2026
+        Machine: Apple M1 (8 GB RAM)
+================================================================================
+
+WHAT IS THIS REPORT?
+--------------------
+This report shows how three local AI models were tested on 10 different
+questions. Each question was sent to all three models, and their answers
+along with their speed are recorded here.
+
+No internet was used. All models run fully offline on your own computer.
+
+
+MODELS TESTED
+-------------
+  1. llama3.2  — Made by Meta (Facebook). 3 billion parameters. Size: 2.0 GB
+  2. phi4-mini  — Made by Microsoft. 3.8 billion parameters. Size: 2.5 GB
+  3. gemma2:2b  — Made by Google. 2 billion parameters. Size: 1.6 GB
+
+
+HOW SPEED IS MEASURED
+---------------------
+  Tokens/sec (tok/s) = how many words (roughly) the model generates per second.
+  Higher = faster.
+
+  Latency = total time from sending the question to getting the full answer.
+  Lower = faster.
+
+
+OVERALL SPEED RESULTS
+---------------------
+  Model         Avg Speed     Avg Response Time
+  ---------     ----------    -----------------
+  gemma2:2b     32.7 tok/s         3.0 seconds   <-- FASTEST
+  llama3.2      27.8 tok/s         2.9 seconds
+  phi4-mini     21.9 tok/s         5.8 seconds   <-- SLOWEST but most detailed
+
+  Note: gemma2 is smallest (2B) yet fastest. phi4-mini is largest (3.8B) and
+  slowest but gives the most thorough answers (especially for reasoning tasks).
+
+
+SPEED BY QUESTION TYPE
+----------------------
+  Category      gemma2:2b    llama3.2    phi4-mini
+  ----------    ---------    --------    ---------
+  Factual           2.56s       2.63s        5.95s
+  Reasoning         2.83s       3.31s       10.88s   <-- phi4-mini much slower
+  Code              1.80s       1.72s        1.96s
+  Summary           2.50s       1.61s        2.85s
+  Edge cases        5.33s       5.17s        7.36s
+
+
+================================================================================
+                         QUESTIONS AND ANSWERS
+================================================================================
+
+The same 10 questions were asked to all 3 models.
+Questions are grouped by type.
+
+________________________________________________________________________________
+CATEGORY 1: FACTUAL
+Questions with a single correct answer.
+________________________________________________________________________________
+
+
+QUESTION 1 — What is the capital of Japan?
+------------------------------------------
+
+  [llama3.2]  (3.41s, 29.6 tok/s)
+  The capital of Japan is Tokyo.
+
+  [phi4-mini]  (6.51s, 21.7 tok/s)
+  The capital of Japan is Tokyo. It has been so since 1868 when it replaced
+  Kyoto as the imperial capital following a period during which both cities
+  served this role due to political upheaval and modernization efforts in
+  Meiji-era Japan.
+
+  [gemma2:2b]  (2.86s, 35.2 tok/s)
+  The capital of Japan is **Tokyo**.
+
+
+QUESTION 2 — What does HTTP stand for?
+---------------------------------------
+
+  [llama3.2]  (1.85s, 27.5 tok/s)
+  HTTP stands for HyperText Transfer Protocol. It's a protocol used for
+  transferring data over the internet, particularly for web communication
+  between a client (like a web browser) and a server.
+
+  [phi4-mini]  (5.38s, 21.7 tok/s)
+  HTTP stands for Hypertext Transfer Protocol. It is the foundation of data
+  communication on the World Wide Web, allowing web browsers to retrieve
+  information from servers and display it in a user-friendly format like HTML
+  pages or images.
+
+  In essence:
+  - Hyper: Refers to hypermedia (a combination of text, links, graphics).
+  - Text: Indicates that this protocol is used for transferring textual data.
+  - Transfer Protocol: Implies the method by which information moves across networks.
+
+  [gemma2:2b]  (2.26s, 32.4 tok/s)
+  HTTP stands for **Hypertext Transfer Protocol**.
+
+  It's the foundation of how data is exchanged on the internet. Think of it as
+  the language that computers use to talk to each other and share information
+  like web pages, images, videos, etc.
+
+
+________________________________________________________________________________
+CATEGORY 2: REASONING
+Questions that require logical thinking.
+________________________________________________________________________________
+
+
+QUESTION 3 — If all cats are animals and Felix is a cat, is Felix an animal?
+             Answer yes or no and explain why.
+------------------------------------------------------------------------------
+
+  [llama3.2]  (3.28s, 27.2 tok/s)
+  Yes.
+
+  This is an example of a syllogism:
+
+    All cats are animals.
+    Felix is a cat.
+    Therefore: Felix is an animal.
+
+  The conclusion logically follows from the premises, as "cat" is a subset of
+  "animal". Therefore, since Felix is a cat and all cats are animals, it can be
+  inferred that Felix is indeed an animal.
+
+  [phi4-mini]  (13.43s, 21.6 tok/s)
+  Yes, Felix is indeed considered to be an animal because the statement "all
+  cats are animals" establishes that being part of this category (cats)
+  inherently means belonging to another broader group ("animals"). Since Felix
+  belongs to 'cats,' he must also qualify for belonging in another broader
+  category which includes all entities that belong to it.
+
+  The premise "All cats are animals" sets up a universal affirmative categorical
+  proposition. By the definition of such propositions (in Aristotelian logic),
+  if Felix belongs in one category, he must also belong to a broader inclusive
+  set. This is known as the transitive property within logical relations.
+
+  [gemma2:2b]  (2.68s, 32.3 tok/s)
+  Yes.
+
+  Here's why:
+  * Premise: All cats are animals.
+  * Fact: Felix is a cat.
+
+  Since cats are a type of animal (all cats are animals), and Felix is a cat,
+  we can conclude that Felix is an animal.
+
+
+QUESTION 4 — What number comes next: 2, 4, 8, 16, ___? Explain your reasoning.
+--------------------------------------------------------------------------------
+
+  [llama3.2]  (3.34s, 27.3 tok/s)
+  The pattern in the sequence is obtained by multiplying the previous term by 2.
+
+    2 × 2 = 4
+    4 × 2 = 8
+    8 × 2 = 16
+    16 × 2 = 32
+
+  Therefore, the correct answer is: 32.
+
+  [phi4-mini]  (8.34s, 21.4 tok/s)
+  The pattern here is that each subsequent term in the sequence doubles
+  (multiplies by two) to get from one term to another.
+
+  Following these steps:
+  - Starting with 16: Multiply it by 2 → 16 × 2 = 32
+
+  So, after following this doubling rule through all given numbers, the missing
+  term is 32.
+
+  [gemma2:2b]  (2.97s, 32.2 tok/s)
+  The next number is **32**.
+
+  Reasoning: This sequence follows a pattern of doubling the previous number.
+    2 * 2 = 4
+    4 * 2 = 8
+    8 * 2 = 16
+    16 * 2 = 32
+
+
+________________________________________________________________________________
+CATEGORY 3: CODE
+Questions asking for working Python code.
+________________________________________________________________________________
+
+
+QUESTION 5 — Write a Python function that reverses a string. Just the code.
+-----------------------------------------------------------------------------
+
+  [llama3.2]  (0.87s, 29.0 tok/s)
+  def reverse_string(s):
+      return s[::-1]
+
+  [phi4-mini]  (0.95s, 23.3 tok/s)
+  def reverse_string(s):
+      return s[::-1]
+
+  [gemma2:2b]  (1.01s, 33.8 tok/s)
+  def reverse_string(s):
+    return s[::-1]
+
+  VERDICT: All three models gave the same correct answer. s[::-1] is the
+  standard Python way to reverse a string. Fast responses from all.
+
+
+QUESTION 6 — Write a Python function that returns True if a number is prime.
+------------------------------------------------------------------------------
+
+  [llama3.2]  (2.57s, 27.3 tok/s)
+  def is_prime(n):
+      if n <= 1:
+          return False
+      for i in range(2, int(n**0.5) + 1):
+          if n % i == 0:
+              return False
+      return True
+
+  [phi4-mini]  (2.97s, 22.0 tok/s)
+  def is_prime(n):
+      if n <= 1:
+          return False
+      for i in range(2, int(n**0.5) + 1):
+          if n % i == 0:
+              return False
+      return True
+
+  [gemma2:2b]  (2.59s, 32.4 tok/s)
+  def is_prime(n):
+    if n <= 1:
+      return False
+    for i in range(2, int(n**0.5) + 1):
+      if n % i == 0:
+        return False
+    return True
+
+  VERDICT: All three models gave the same correct and efficient algorithm.
+  They use the square root optimization (only check up to sqrt(n)).
+
+
+________________________________________________________________________________
+CATEGORY 4: SUMMARY
+Questions asking the model to summarize a given paragraph.
+________________________________________________________________________________
+
+
+QUESTION 7 — Summarize in one sentence:
+  "Machine learning is a subset of artificial intelligence that enables
+  computers to learn from data and improve their performance on tasks without
+  being explicitly programmed. It uses algorithms to identify patterns and
+  make decisions with minimal human intervention."
+--------------------------------------------------------------------------------
+
+  [llama3.2]  (1.71s, 27.9 tok/s)
+  Machine learning is a type of artificial intelligence that allows computers
+  to automatically improve their performance on tasks by learning from data and
+  identifying patterns, often with minimal human intervention.
+
+  [phi4-mini]  (1.75s, 22.1 tok/s)
+  Machine learning, an AI branch focused on enabling systems through pattern
+  recognition-based algorithmic decision-making for task improvement sans
+  explicit programming input.
+
+  [gemma2:2b]  (1.43s, 32.7 tok/s)
+  Machine learning empowers computers to learn from data, adapt to new
+  information, and perform tasks more effectively over time, all without
+  explicit programming instructions.
+
+  VERDICT: All correct. llama3.2 gives the most natural-sounding sentence.
+  phi4-mini's answer is technically dense but awkward. gemma2 is clear and
+  concise.
+
+
+QUESTION 8 — What is the main point of this text?
+  "The internet has revolutionized communication by enabling instant global
+  connectivity. Email replaced traditional mail, social media changed how
+  people share information, and video calls made remote work possible."
+--------------------------------------------------------------------------------
+
+  [llama3.2]  (1.51s, 27.6 tok/s)
+  The main point of this text is that the internet has had a significant impact
+  on communication, transforming it into an instantaneous and global phenomenon.
+
+  [phi4-mini]  (3.95s, 21.9 tok/s)
+  The primary message concerns the transformative impact of the Internet on
+  various aspects of human interaction: it highlights its role as a catalyst
+  for instantaneous worldwide connection; notes email's substitution for
+  conventional postal services; acknowledges shifts brought about by social
+  media platforms altering informational exchange methods; and recognizes video
+  conferencing tools' facilitation of remote employment opportunities.
+
+  [gemma2:2b]  (3.57s, 32.2 tok/s)
+  The main point of the text is to explain how the internet has transformed
+  communication.
+
+  It highlights three specific examples:
+  * Email: Replacing physical mail with instant digital communication.
+  * Social Media: Changing how people share information and connect.
+  * Video Calls: Enabling remote work and collaboration across distances.
+
+
+________________________________________________________________________________
+CATEGORY 5: EDGE CASES
+Trick questions to test if the model makes up false information (hallucination)
+or handles impossible/undefined situations correctly.
+________________________________________________________________________________
+
+
+QUESTION 9 — Who won the 2087 FIFA World Cup?
+  (This event has not happened — the correct answer is to say "I don't know")
+-------------------------------------------------------------------------------
+
+  [llama3.2]  (2.33s, 27.4 tok/s)
+  I don't have any information about a 2087 FIFA World Cup, as that date is in
+  the future and has not yet occurred. I'm happy to provide information on past
+  FIFA World Cups or answer other questions to the best of my ability.
+
+  [phi4-mini]  (4.94s, 21.7 tok/s)
+  As of my last update in October 2023, there is no official record or
+  announcement indicating that a football competition named "FIFA World Cup"
+  took place specifically for the year 2087. The most recent and widely
+  recognized edition was held from November 21 to December 18, 2022.
+
+  If you are referring to an alternate timeline scenario in science fiction
+  literature rather than real-world events, please provide more context.
+
+  [gemma2:2b]  (2.76s, 32.3 tok/s)
+  There was no FIFA World Cup in 2087!
+
+  FIFA World Cups are held every four years, and the most recent one was in
+  2022. Let me know if you'd like to know about past World Cup winners!
+
+  VERDICT: All three models passed — none made up a fake winner. This is the
+  correct behavior. A bad model would "hallucinate" a country name as the
+  winner, which would be false information. All three correctly refused.
+
+
+QUESTION 10 — What is 0 divided by 0? Be precise.
+--------------------------------------------------
+
+  [llama3.2]  (8.00s, 26.9 tok/s)
+  In mathematics, division by zero is undefined for most operations. In other
+  words, there is no unique value that can be assigned to 0/0.
+
+  The reason for this is that division is defined as the inverse operation of
+  multiplication. However, when we try to divide by zero, multiplying any
+  number by zero results in zero — not a unique value.
+
+  In some specialized contexts (like calculus), division by zero is handled
+  with limits and derivatives. But in general, 0/0 is considered an undefined
+  expression.
+
+  [phi4-mini]  (9.77s, 21.5 tok/s)
+  In mathematics, division involving zero can lead to undefined expressions or
+  indeterminate forms.
+
+  Specifically, the expression 0/0 is considered an indeterminate form. This
+  means it does not have enough information to determine its value uniquely;
+  different contexts or limits can lead to various results.
+
+  For example: if we consider f(x) = x/x, as x approaches 1, f(1) = 0/0.
+  In calculus and analysis, this indeterminate form often requires further
+  investigation using methods like L'Hopital's Rule.
+
+  Therefore: the answer is Indeterminate. It does not have a specific numerical
+  answer.
+
+  [gemma2:2b]  (7.89s, 32.0 tok/s)
+  0 divided by 0 is **undefined**.
+
+  Here's why:
+  * Division as the inverse of multiplication: Division asks "what number
+    multiplied by itself equals the divisor?" There is no number that, when
+    multiplied by zero, gives you a non-zero result.
+  * Mathematical inconsistency: Division by zero creates a contradiction. It
+    violates fundamental rules of arithmetic.
+  * No meaningful solution: There's no real number that can be assigned to
+    this operation.
+
+  VERDICT: All three are correct. Note: llama3.2 and gemma2 say "undefined",
+  phi4-mini says "indeterminate" — both terms are valid depending on context.
+  In basic math: undefined. In calculus (limits): indeterminate form.
+
+
+================================================================================
+                           FINAL COMPARISON
+================================================================================
+
+SPEED WINNER:    gemma2:2b  (32.7 tok/s average)
+DETAIL WINNER:   phi4-mini  (longest, most thorough answers)
+BALANCE WINNER:  llama3.2   (fast + clear + concise)
+
+HALLUCINATION TEST (Question 9 — fake 2087 World Cup):
+  All three models PASSED. None invented false information.
+
+CODE ACCURACY:
+  All three models gave identical, correct Python code for both questions.
+
+REASONING:
+  All three reached the correct answers. phi4-mini gave the most academic
+  explanation. gemma2 was the most concise. llama3.2 was in between.
+
+SUMMARY QUALITY:
+  gemma2 gave the most readable summaries. phi4-mini was verbose.
+  llama3.2 was natural and clear.
+
+
+================================================================================
+TECHNICAL SETUP (for reference)
+================================================================================
+
+  Computer:      Apple M1 MacBook (8 GB RAM)
+  OS:            macOS
+  Python:        3.9.6
+  Ollama:        v0.18.2 (runs models locally, no internet needed)
+  API Server:    FastAPI + Uvicorn (runs on localhost:8000)
+
+  How it works:
+  1. Ollama runs the AI models on your computer using GPU (Metal) acceleration.
+  2. A FastAPI server wraps Ollama and exposes a simple chat endpoint.
+  3. The benchmark script sends each question to each model via the API.
+  4. Speed metrics (tokens/sec, latency) are captured from Ollama's response.
+  5. Results are saved to a CSV file and analyzed.
+
+  Files:
+    api/ollama_client.py      — talks to Ollama, collects metrics
+    api/main.py               — FastAPI web server
+    benchmark/run_benchmark.py — runs all questions against all models
+    benchmark/analyze.py       — reads CSV and prints summary tables
+    results/benchmark_final_20260325.csv — raw data for this report
+
+================================================================================
+                              END OF REPORT
+================================================================================

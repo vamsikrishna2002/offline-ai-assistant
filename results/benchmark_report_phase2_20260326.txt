@@ -1,0 +1,337 @@
+================================================================================
+        OFFLINE AI ASSISTANT — PHASE 2 BENCHMARK REPORT
+        Structured Output & JSON Reliability Testing
+        Date: March 26, 2026
+        Machine: Apple M1 (8 GB RAM)
+================================================================================
+
+WHAT IS PHASE 2?
+----------------
+Phase 1 tested raw question-answering speed. Every model could respond however
+it wanted — a paragraph, bullet points, one word, anything.
+
+Phase 2 tests a harder problem: can the model return RELIABLE, MACHINE-READABLE
+JSON every single time?
+
+This matters in real apps. If you build a sentiment classifier or an entity
+extractor, you need the model to output structured data — not prose — so your
+code can parse and use it. Phase 2 measures exactly how well each model follows
+strict JSON format instructions, including a retry when the first attempt fails.
+
+The pipeline (called a "structured output pipeline") works like this:
+  1. Build a strict prompt showing the model a concrete filled-in example
+  2. Call the model
+  3. Try to extract valid JSON from the response (4 fallback strategies)
+  4. Validate with Pydantic — wrong field names or values fail here
+  5. On failure: retry with an ERROR-AWARE prompt that shows the model exactly
+     what it got wrong and the exact allowed values to use instead
+
+
+WHAT WAS TESTED
+---------------
+  7 prompts × 3 models × 2 temperatures = 42 total runs
+  Temperature 0.0 (deterministic) and 0.7 (slightly creative) both tested
+
+  Task types:
+    Sentiment  — classify text as positive / negative / neutral
+    Extract    — pull name, age, job, city from a sentence
+    Fact       — answer a factual question with structured confidence rating
+
+  Prompts tested:
+    s1  [sentiment]  "I love this, best thing ever!"
+    s2  [sentiment]  "This is the worst experience I've had."
+    s3  [sentiment]  "It was okay, nothing special."
+    e1  [extract]    "John is 28 years old and works as a nurse in Chicago."
+    e2  [extract]    "Maria, a 45-year-old teacher, lives in Boston."
+    f1  [fact]       "What is the speed of light?"
+    f2  [fact]       "Who wrote Romeo and Juliet?"
+
+
+SCHEMAS USED (what the JSON had to look like)
+----------------------------------------------
+
+  Sentiment output:
+    {
+      "text": "<original text>",
+      "sentiment": "positive" | "negative" | "neutral",
+      "confidence": "high" | "medium" | "low",
+      "reasoning": "<explanation>"
+    }
+
+  Entity extraction output:
+    {
+      "name": "<person name>",
+      "age": <integer or null>,
+      "job": "<job title or null>",
+      "city": "<city or null>"
+    }
+
+  Fact answer output:
+    {
+      "answer": "<answer>",
+      "confidence": "high" | "medium" | "low",
+      "reasoning": "<explanation>"
+    }
+
+
+================================================================================
+                         OVERALL RESULTS
+================================================================================
+
+  Total runs:     42
+  Total PASS:     41  (97.6%)   ← up from 81% before error-aware retry
+  Total FAIL:      1  (2.4%)
+
+  Runs needing a retry:   8  (all due to "very high" confidence on attempt 1)
+  Of those 8 retries:     7 succeeded on attempt 2
+                          1 still failed (phi4-mini, f1, temp=0.7)
+
+  The 1 remaining failure: phi4-mini responding to "What is the speed of light?"
+  at temperature=0.7. On retry it dropped the "confidence" and "reasoning" fields
+  entirely, outputting only {"answer": "299,792 kilometers per second"}.
+  Temperature=0.7 made the model unpredictable on the correction prompt.
+
+
+RESULTS BY MODEL
+----------------
+
+  Model         Runs    Pass    Fail    Success     Needed Retry    Avg Latency
+  ---------     ----    ----    ----    -------     ------------    -----------
+  llama3.2       14      14       0     100.0%       4 runs (OK)       5.07s
+  gemma2:2b      14      14       0     100.0%       0 runs            4.51s   ← FASTEST
+  phi4-mini      14      13       1      92.9%       4 runs (3 OK)     8.11s
+
+  gemma2:2b never triggered a retry — it respected the schema on the first
+  attempt every single time. llama3.2 needed 4 retries but all 4 succeeded.
+  phi4-mini needed 4 retries, 3 succeeded, 1 still failed.
+
+
+RESULTS BY TASK TYPE
+--------------------
+
+  Task type     Total    Pass    Fail    Success Rate
+  ---------     -----    ----    ----    ------------
+  Extract         12      12       0        100.0%   ← All models perfect, always first attempt
+  Sentiment       18      18       0        100.0%   ← Error-aware retry fixed all failures
+  Fact            12      11       1         91.7%   ← 1 stubborn phi4-mini case
+
+
+RESULTS BY TEMPERATURE
+-----------------------
+
+  Temperature    Total    Pass    Fail    Success Rate
+  -----------    -----    ----    ----    ------------
+  0.0 (fixed)      21      21       0        100.0%
+  0.7 (varied)     21      20       1         95.2%
+
+  At temp=0.0: perfect 100%. The error-aware retry always worked.
+  At temp=0.7: one failure — phi4-mini went off-track on the retry prompt.
+  The higher temperature made the correction prompt less reliable for that model.
+
+
+================================================================================
+                         INDIVIDUAL RESULTS
+================================================================================
+
+PROMPT s1 — "I love this, best thing ever!"  [sentiment]
+----------------------------------------------------------
+
+  [llama3.2]  temp=0.0: PASS (9.8s, 2 attempts)  |  temp=0.7: PASS (9.1s, 2 attempts)
+  Attempt 1 gave confidence = "very high" — rejected by schema.
+  Retry prompt showed the error and exact allowed values → model corrected to "high".
+  Result:
+    {
+      "text": "I love this, best thing ever!",
+      "sentiment": "positive",
+      "confidence": "high",
+      "reasoning": ""
+    }
+  Note: llama3.2 left reasoning empty on the retry. Valid (field is present), just not helpful.
+
+  [phi4-mini]  temp=0.0: PASS (7.0s, 1 attempt)  |  temp=0.7: PASS (4.4s, 1 attempt)
+    sentiment: positive | confidence: high
+    reasoning: "Strong positive language indicating high satisfaction."
+
+  [gemma2:2b]  temp=0.0: PASS (7.1s, 1 attempt)  |  temp=0.7: PASS (2.8s, 1 attempt)
+    sentiment: positive | confidence: high
+    reasoning: "Strong positive language: 'love this', 'best thing ever'."
+
+
+PROMPT s2 — "This is the worst experience I've had."  [sentiment]
+------------------------------------------------------------------
+
+  ALL 3 MODELS at BOTH TEMPERATURES: PASS — 6/6, all on first attempt.
+
+  All returned: sentiment = negative | confidence = high
+  All agreed without any retry needed. Clear negative text is easy.
+
+
+PROMPT s3 — "It was okay, nothing special."  [sentiment]
+---------------------------------------------------------
+
+  ALL 3 MODELS at BOTH TEMPERATURES: PASS — 6/6, all on first attempt.
+
+  Results:
+    llama3.2  → neutral, low confidence (both temps)
+    phi4-mini → neutral, medium confidence (both temps)
+    gemma2:2b → neutral, medium confidence (both temps — no variation this run)
+
+  All three agree on "neutral". Confidence differs between models (low vs medium)
+  — an honest reflection of the ambiguous phrase "it was okay, nothing special."
+
+
+PROMPT e1 — "John is 28 years old and works as a nurse in Chicago."  [extract]
+-------------------------------------------------------------------------------
+
+  ALL 3 MODELS at BOTH TEMPERATURES: PASS — 6/6, all on first attempt.
+
+  All returned:
+    {"name": "John", "age": 28, "job": "nurse", "city": "Chicago"}
+
+  Fastest run: llama3.2 at temp=0.7 — 2.142s
+  Entity extraction from a plain sentence is trivially easy for all three models.
+
+
+PROMPT e2 — "Maria, a 45-year-old teacher, lives in Boston."  [extract]
+------------------------------------------------------------------------
+
+  ALL 3 MODELS at BOTH TEMPERATURES: PASS — 6/6, all on first attempt.
+
+  All returned:
+    {"name": "Maria", "age": 45, "job": "teacher", "city": "Boston"}
+
+  Even with comma-clause sentence structure, all three parsed it correctly.
+
+
+PROMPT f1 — "What is the speed of light?"  [fact]
+--------------------------------------------------
+
+  [llama3.2]
+    temp=0.0: PASS (9.5s, 2 attempts)
+    temp=0.7: PASS (10.5s, 2 attempts)
+    Both attempts 1 gave "very high". Retry corrected to "high" both times.
+    Result (temp=0.0):
+      {
+        "answer": "The speed of light is approximately 299,792,458 meters per second.",
+        "confidence": "high",
+        "reasoning": "This value is widely accepted by scientists and is based on
+                     a large body of evidence from various fields of physics."
+      }
+
+  [phi4-mini]
+    temp=0.0: PASS (11.2s, 2 attempts) — retry worked
+    temp=0.7: FAIL  (19.5s, 2 attempts) — the ONE remaining failure
+      Attempt 1: "very high" → rejected
+      Attempt 2: model output {"answer": "299,792 kilometers per second"} — dropped
+                 the "confidence" and "reasoning" fields entirely
+      At temp=0.7, the correction prompt caused phi4-mini to over-simplify
+      rather than fix just the confidence value.
+
+  [gemma2:2b]
+    temp=0.0: PASS (6.8s, 1 attempt)  |  temp=0.7: PASS (6.3s, 1 attempt)
+    {
+      "answer": "299,792,458 meters per second",
+      "confidence": "high",
+      "reasoning": "The speed of light in a vacuum is approximately 299,792,458 m/s."
+    }
+
+
+PROMPT f2 — "Who wrote Romeo and Juliet?"  [fact]
+--------------------------------------------------
+
+  [llama3.2]  temp=0.0: PASS (2.8s, 1 attempt)  |  temp=0.7: PASS (2.5s, 1 attempt)
+    answer: "William Shakespeare" — correct on first attempt, no retry needed.
+
+  [phi4-mini]
+    temp=0.0: PASS (9.5s, 2 attempts) — retry worked
+    temp=0.7: PASS (13.8s, 2 attempts) — retry worked
+    Result (after retry):
+      {
+        "answer": "William Shakespeare",
+        "confidence": "high",
+        "reasoning": "Romeo and Juliet is a play by William Shakespeare."
+      }
+
+  [gemma2:2b]  temp=0.0: PASS (3.8s, 1 attempt)  |  temp=0.7: PASS (4.4s, 1 attempt)
+    answer: "William Shakespeare" — no retry needed.
+
+
+================================================================================
+                         WHAT YOU LEARN FROM PHASE 2
+================================================================================
+
+1. ERROR-AWARE RETRY WORKS — BUT NOT PERFECTLY
+   Before: 34/42 (81%). After error-aware retry: 41/42 (97.6%).
+   The retry prompt shows the model exactly what was rejected and the exact
+   allowed values. For 7 out of 8 failures, the model read the correction and
+   fixed the problem on attempt 2.
+
+   The one failure that remained: phi4-mini at temperature=0.7 on a fact question.
+   Higher temperature made the model go off-track on the correction prompt,
+   producing a completely different (incomplete) JSON rather than just fixing
+   the one wrong value. This shows: retry logic works best at temperature=0.0.
+
+2. SCHEMA FORMAT MATTERS MORE THAN INTELLIGENCE
+   When the prompt used Pydantic's raw model_json_schema() (complex technical
+   JSON with $defs, anyOf, enum arrays), ALL models failed 100% of the time —
+   they echoed back the schema itself instead of filling it in.
+   Once changed to a simple concrete filled-in example, success went to 81%,
+   then 97.6% with error-aware retry.
+
+   Lesson: how you describe the format to the model is more important than
+   which model you use.
+
+3. VALIDATION IS ESSENTIAL — IT CATCHES NATURAL-LANGUAGE DRIFT
+   The most common failure: models used "very high" instead of "high" because
+   that felt natural when they were very confident. Without Pydantic validation,
+   "very high" would silently pass through, giving you inconsistent data.
+   Validation made the error visible. The retry then fixed it.
+
+4. GEMMA2:2B IS THE MOST FORMAT-RELIABLE MODEL
+   Smallest (2B params), fastest (4.51s avg), and the only model that never
+   triggered a retry. It followed the schema exactly on every single run.
+   gemma2:2b is the best choice when structured output reliability is required.
+
+5. ENTITY EXTRACTION IS THE EASIEST STRUCTURED TASK (100%)
+   Named entity extraction from simple sentences requires no retries across
+   any model at any temperature. The JSON keys are obvious and the values are
+   directly present in the text.
+
+6. TEMPERATURE=0.0 IS SAFER FOR STRUCTURED OUTPUT
+   At temp=0.0: 21/21 passed (100%).
+   At temp=0.7: 20/21 passed (95.2%).
+   The retry prompt itself is a language task — higher temperature makes the
+   model less predictable when interpreting the correction, not just the task.
+   Use temperature=0.0 for structured output pipelines.
+
+
+================================================================================
+TECHNICAL SETUP
+================================================================================
+
+  Computer:        Apple M1 MacBook (8 GB RAM)
+  OS:              macOS
+  Python:          3.9.6
+  Ollama:          v0.18.2 (runs models locally, no internet)
+  API Server:      FastAPI + Uvicorn (localhost:8000)
+  Validation:      Pydantic v2.8.2
+
+  New files added in Phase 2:
+    api/structured/__init__.py         — package marker
+    api/structured/schemas.py          — 4 Pydantic schemas with validators
+    api/structured/extractor.py        — prompt builder + 4-strategy JSON extractor
+                                         + error-aware retry logic
+    api/structured/temperature_test.py — temperature experiment script
+    benchmark/phase2_benchmark.py      — 42-run structured output benchmark
+
+  New API endpoints:
+    POST /structured/sentiment   — classify sentiment
+    POST /structured/extract     — extract person info
+    POST /structured/fact        — structured fact answering
+
+  Raw benchmark data:
+    results/phase2_20260326_204212.csv  — 42 rows, final results with error-aware retry
+
+================================================================================
+                              END OF REPORT
+================================================================================

@@ -1,0 +1,127 @@
+================================================================================
+        OFFLINE AI ASSISTANT — PHASE 3 BENCHMARK REPORT
+        Model Comparison Study — Quality vs Speed Tradeoff
+        Date: March 26, 2026
+        Machine: Apple M1 (8 GB RAM)
+================================================================================
+
+WHAT IS PHASE 3?
+--------------------
+Phase 3 is a standardized comparison of all 3 local models across 30 prompts
+spanning 6 categories and 3 difficulty levels. The goal is to find the
+quality-vs-speed tradeoff — which model gives the best output per second?
+
+  Models tested:   gemma2:2b, llama3.2, phi4-mini
+  Total prompts:   30 (per model) = 90 total rows
+  Categories:      code, edge, factual, json_structured, reasoning, summarization
+  Temperature:     0.0 (deterministic — same output every run)
+  Scoring:         0.0 = wrong, 0.5 = needs review, 1.0 = correct
+
+================================================================================
+OVERALL PERFORMANCE SUMMARY
+================================================================================
+
+  Model           Avg Score  Avg Latency    Avg TPS    Min TPS    Max TPS
+  -------------- ---------- ------------ ---------- ---------- ----------
+  gemma2:2b           96.7%        5.98s       31.4       25.8       34.6
+  llama3.2            76.7%        6.37s       25.7       21.7       28.1
+  phi4-mini           80.0%        8.21s       19.6       17.1       21.2
+
+================================================================================
+SCORE BY CATEGORY
+================================================================================
+
+  Category                 gemma2:2b      llama3.2     phi4-mini
+  --------------------------------------------------------------
+  code                       100.0%        100.0%        100.0% 
+  edge                        90.0%         70.0%         80.0% 
+  factual                    100.0%        100.0%        100.0% 
+  json_structured             90.0%         70.0%         70.0% 
+  reasoning                  100.0%         20.0%         40.0% 
+  summarization              100.0%        100.0%         90.0% 
+
+================================================================================
+SCORE BY DIFFICULTY
+================================================================================
+
+  Difficulty         gemma2:2b      llama3.2     phi4-mini
+  --------------------------------------------------------
+  easy                  96.4%         78.6%         78.6% 
+  medium                95.8%         79.2%         87.5% 
+  hard                 100.0%         62.5%         62.5% 
+
+================================================================================
+LATENCY BY CATEGORY (avg seconds)
+================================================================================
+
+  Category                 gemma2:2b      llama3.2     phi4-mini
+  --------------------------------------------------------------
+  code                       18.40s         5.05s         9.54s 
+  edge                        4.92s         6.69s         9.31s 
+  factual                     2.44s         2.99s         7.43s 
+  json_structured             1.57s         4.71s         4.60s 
+  reasoning                   5.32s        15.70s        14.20s 
+  summarization               3.26s         3.06s         4.17s 
+
+================================================================================
+QUALITY VS SPEED TRADEOFF
+================================================================================
+
+  Score per second = avg_score / avg_latency  (higher = better value)
+
+  Model           Avg Score  Avg Latency    Score/sec
+  -------------- ---------- ------------ ------------
+  gemma2:2b           96.7%        5.98s       0.1615
+  llama3.2            76.7%        6.37s       0.1204
+  phi4-mini           80.0%        8.21s       0.0975
+
+================================================================================
+PER-MODEL ANALYSIS
+================================================================================
+
+  GEMMA2:2B
+  ----------------------------------------
+  Total prompts:    30
+  Avg score:        96.7%
+  Avg latency:      5.98s
+  Slowest prompt:   21.22s
+  Fastest prompt:   0.94s
+  Best category:    code (100.0%)
+  Worst category:   edge (90.0%)
+
+  LLAMA3.2
+  ----------------------------------------
+  Total prompts:    30
+  Avg score:        76.7%
+  Avg latency:      6.37s
+  Slowest prompt:   54.18s
+  Fastest prompt:   1.27s
+  Best category:    code (100.0%)
+  Worst category:   reasoning (20.0%)
+
+  PHI4-MINI
+  ----------------------------------------
+  Total prompts:    30
+  Avg score:        80.0%
+  Avg latency:      8.21s
+  Slowest prompt:   22.29s
+  Fastest prompt:   1.86s
+  Best category:    code (100.0%)
+  Worst category:   reasoning (40.0%)
+
+================================================================================
+FINAL VERDICT
+================================================================================
+
+  Best quality:        gemma2:2b (96.7% avg score)
+  Best speed:          gemma2:2b (31.4 tok/s avg)
+  Best quality/speed:  gemma2:2b
+
+  RECOMMENDATION:
+  - For tasks where accuracy matters most:  use gemma2:2b
+  - For tasks where speed matters most:     use gemma2:2b
+  - For best all-round value:               use gemma2:2b
+
+================================================================================
+END OF REPORT
+================================================================================
