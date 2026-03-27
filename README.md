@@ -107,7 +107,7 @@ This only needs to be done once. Models are stored locally and work offline fore
 ### Step 1 — Clone the repo
 
 ```bash
-git clone https://github.com/vamsikrishna-1763/offline-ai-assistant.git
+git clone https://github.com/vamsikrishna2002/offline-ai-assistant.git
 cd offline-ai-assistant
 ```
 
