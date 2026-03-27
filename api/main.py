@@ -33,7 +33,9 @@ app = FastAPI(
 
 def _get_valid_models() -> list[str]:
     try:
-        models = [m["model"] for m in _ollama.list().get("models", [])]
+        raw = [m["model"] for m in _ollama.list().get("models", [])]
+        # Normalize: "llama3.2:latest" -> "llama3.2", keep tags like "gemma2:2b" intact
+        models = [m[: m.rfind(":latest")] if m.endswith(":latest") else m for m in raw]
         logger.info("Loaded %d models from Ollama: %s", len(models), models)
         return models if models else ["llama3.2", "phi4-mini", "gemma2:2b"]
     except Exception as e:
